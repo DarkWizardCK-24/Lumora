@@ -16,7 +16,6 @@ import '../widgets/empty_state.dart';
 import '../widgets/no_data.dart';
 import '../widgets/page_layout.dart';
 import '../widgets/pill.dart';
-import '../widgets/progress_bar.dart';
 import '../widgets/section_card.dart';
 
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -42,7 +41,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             }
             final use24h = ref.watch(settingsProvider.select((x) => x.use24h));
             final hours = InsightsEngine.hours(s);
-            final subjects = InsightsEngine.focusBySubject(s);
             final burnout = InsightsEngine.burnout(s);
             final years = ({
               for (final x in s.sessions) fromMs(x.startedAt).year,
@@ -59,7 +57,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               const SizedBox(height: 16),
               AdaptiveGrid(minTile: 520, maxColumns: 2, spacing: 16, children: [
                 _HoursCard(hours, use24h),
-                _SubjectFocusCard(subjects),
               ]),
               const SizedBox(height: 16),
               _YearCard(
@@ -157,57 +154,6 @@ class _HoursCard extends StatelessWidget {
                   padding: EdgeInsets.only(top: 6),
                   child: Text('Rate your focus when you finish sessions to find your sharpest hour.',
                       style: TextStyle(color: Palette.muted, fontSize: 12.5)),
-                ),
-            ]),
-    );
-  }
-}
-
-// -------------------------------------------------------- focus vs subject ---
-
-class _SubjectFocusCard extends StatelessWidget {
-  const _SubjectFocusCard(this.rows);
-  final List<SubjectFocus> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final rated = rows.where((r) => r.avgRating != null).toList();
-    final top = rated.isEmpty ? null : (rated.toList()..sort((a, b) => b.avgRating!.compareTo(a.avgRating!))).first;
-    final low = rated.length < 2 ? null : (rated.toList()..sort((a, b) => a.avgRating!.compareTo(b.avgRating!))).first;
-    return SectionCard(
-      title: 'Focus by subject',
-      trailing: const Text('last 90 days', style: TextStyle(color: Palette.muted, fontSize: 12)),
-      child: rows.isEmpty
-          ? const NoData()
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final r in rows.take(8))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Container(width: 10, height: 10, margin: const EdgeInsets.only(right: 8), decoration: BoxDecoration(color: Color(r.color), shape: BoxShape.circle)),
-                      Expanded(child: Text(r.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
-                      Text(r.avgRating == null ? 'not rated' : '${r.avgRating!.toStringAsFixed(1)} / 5',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: r.avgRating == null ? Palette.muted : Color(r.color))),
-                    ]),
-                    const SizedBox(height: 4),
-                    ProgressBar((r.avgRating ?? 0) / 5, color: Color(r.color), height: 6),
-                    const SizedBox(height: 3),
-                    Text('${fmtMinutes(r.minutes)} · ${r.sessions} sessions · ${fmtMinutes(r.avgSessionMinutes)} avg',
-                        style: const TextStyle(color: Palette.muted, fontSize: 12)),
-                  ]),
-                ),
-              if (top != null) ...[
-                const Divider(height: 24),
-                Text(
-                    low != null && low.subjectId != top.subjectId
-                        ? 'You focus best on ${top.name} and find ${low.name} hardest to concentrate on. Try shorter blocks or an earlier slot for ${low.name}.'
-                        : 'You focus best on ${top.name}.',
-                    style: const TextStyle(color: Palette.muted)),
-              ] else
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: Text('Rate your sessions (1–5) to compare focus across subjects.', style: TextStyle(color: Palette.muted, fontSize: 12.5)),
                 ),
             ]),
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/colors/app_colors.dart';
 import '../../core/models/enums.dart';
@@ -77,7 +78,6 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     final v = await showForm(context,
         title: 'Add past session',
         fields: [
-          FChoice('subjectId', 'Subject', subjectOptions(snap), allowNone: true),
           FChoice('goalId', 'Goal', goalOptions(snap), allowNone: true),
           FChoice('type', 'Type', enumOptions(SessionType.values, (e) => e.label)),
           const FDateTime('start', 'Started at'),
@@ -116,7 +116,8 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
         return NewActionScope(
           onNew: () => _addPast(snap),
           child: PageBody(maxWidth: 1100, children: [
-            PageHeader(title: 'Study Sessions', subtitle: 'Duration is calculated from saved timestamps, so it survives restarts', actions: [
+            PageHeader(title: 'Study', subtitle: 'Start the timer when you study — it keeps running even if you close the app', actions: [
+              OutlinedButton.icon(onPressed: () => context.go('/focus'), icon: const Icon(Icons.self_improvement_rounded), label: const Text('Focus mode')),
               OutlinedButton.icon(onPressed: () => _addPast(snap), icon: const Icon(Icons.history), label: const Text('Add past session')),
             ]),
             if (recovered && active.session.status == SessionStatus.running)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/colors/theme_palettes.dart';
+import '../core/colors/app_colors.dart';
 import '../core/providers/settings_provider.dart';
 import '../core/theme/app_theme.dart';
 import 'routes/app_router.dart';
@@ -10,7 +10,7 @@ class LumoraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(settingsProvider.select((s) => s.themeMode));
-    final seed = ref.watch(settingsProvider.select((s) => seedFor(s.paletteId, s.accentColor)));
+    const seed = Palette.brand; // one scheme: indigo and royal blue
     final amoled = ref.watch(settingsProvider.select((s) => s.amoled));
     final fontScale = ref.watch(settingsProvider.select((s) => s.fontScale));
     return MaterialApp.router(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/colors/app_colors.dart';
@@ -7,12 +8,9 @@ import '../../core/models/enums.dart';
 import '../../core/models/study_session.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/goal_analyzer.dart';
-import '../../core/services/streak_engine.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
-import '../../core/utils/pickers.dart';
 import '../../core/utils/responsive.dart';
-import '../widgets/app_stat_card.dart';
 import '../widgets/breakdown_bars.dart';
 import '../widgets/charts/daily_hours_chart.dart';
 import '../widgets/charts/planned_actual_chart.dart';
@@ -39,7 +37,6 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(e),
           data: (s) {
-            final compact = Responsive.isCompact(context);
             final end = custom?.end ?? s.today;
             final start = custom?.start ?? end.subtract(Duration(days: days - 1));
             final endEx = dayOnly(end).add(const Duration(days: 1));
@@ -69,20 +66,19 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
               final k = dateKey(fromMs(p.attemptedAt));
               byDay[k] = (byDay[k] ?? 0) + p.minutes;
             }
-            final total = byDay.values.fold<int>(0, (a, b) => a + b);
             final spanDays = dayOnly(end).difference(dayOnly(start)).inDays + 1;
-            final activeDays = byDay.values.where((m) => m >= s.minQualifyingMinutes).length;
-            final streak = StreakEngine.compute(s);
 
             final completed = s.goals.where((g) => g.status == GoalStatus.completed).toList();
             final onTime = completed.where((g) => g.deadline == null || !fromMs(g.updatedAt).isAfter(g.deadline!.add(const Duration(days: 1)))).length;
             final withDeadline = s.goals.where((g) => g.deadline != null).length;
             final estVsActual = completed.where((g) => (g.estimatedMinutes ?? 0) > 0).toList();
-            final revisionBacklog = s.problems.where((p) => p.revisionRequired || p.result == ProblemResult.needsRevision).length +
-                s.topics.where((t) => t.revisionStatus == 'due').length;
 
             return PageBody(children: [
-              const PageHeader(title: 'Analytics', subtitle: 'Everything here is computed from your saved records'),
+              PageHeader(title: 'Progress', subtitle: 'Everything here is computed from your saved records', actions: [
+                OutlinedButton.icon(onPressed: () => context.go('/review'), icon: const Icon(Icons.event_note_outlined), label: const Text('Weekly review')),
+                OutlinedButton.icon(onPressed: () => context.go('/analysis'), icon: const Icon(Icons.auto_awesome_outlined), label: const Text('Goal forecasts')),
+                OutlinedButton.icon(onPressed: () => context.go('/insights'), icon: const Icon(Icons.lightbulb_outline_rounded), label: const Text('Study insights')),
+              ]),
               Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 SegmentedButton<int>(
                   showSelectedIcon: false,
@@ -112,16 +108,6 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 SizedBox(
                   width: 180,
                   child: DropdownButtonFormField<String?>(
-                    initialValue: subjectId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Subject', isDense: true),
-                    items: [const DropdownMenuItem(value: null, child: Text('All')), for (final e in subjectOptions(s).entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))],
-                    onChanged: (v) => setState(() => subjectId = v),
-                  ),
-                ),
-                SizedBox(
-                  width: 180,
-                  child: DropdownButtonFormField<String?>(
                     initialValue: goalId,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Goal', isDense: true),
@@ -141,17 +127,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 ),
               ]),
               const SizedBox(height: 16),
-              AdaptiveGrid(minTile: compact ? 150 : 230, maxColumns: 4, minColumns: 2, children: [
-                StatCard(label: 'Study hours', value: fmtHours(total), footer: 'in selected range', icon: Icons.schedule_rounded, colors: Grads.indigo),
-                StatCard(label: 'Consistency', value: '${(activeDays * 100 / spanDays).round()}%', footer: '$activeDays of $spanDays days', icon: Icons.donut_large_rounded, colors: Grads.teal),
-                StatCard(label: 'Longest streak', value: '${streak.longest} d', footer: 'Current ${streak.current} d', icon: Icons.local_fire_department_rounded, colors: Grads.red),
-                StatCard(label: 'Revision backlog', value: '$revisionBacklog', footer: 'items to review', icon: Icons.replay_rounded, colors: Grads.orange),
-              ]),
-              const SizedBox(height: 16),
               AdaptiveGrid(minTile: 460, maxColumns: 2, children: [
                 SectionCard(title: 'Study hours per day', child: DailyHoursChart(byDay, start, spanDays)),
                 SectionCard(title: 'Planned vs actual (weekly)', child: PlannedActualChart(s)),
-                SectionCard(title: 'Time by subject', child: BreakdownBars(_group(sess, probs, (x) => x.subjectId, (p) => p.subjectId, s.subjects.map((x) => MapEntry(x.id, (x.name, x.color))).toList()))),
                 SectionCard(title: 'Time by goal', child: BreakdownBars(_group(sess, const [], (x) => x.goalId, (p) => null, s.goals.map((g) => MapEntry(g.id, (g.title, 0xFF2563EB))).toList()))),
                 SectionCard(
                     title: 'Goals & deadlines',

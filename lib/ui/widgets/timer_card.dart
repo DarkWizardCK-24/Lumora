@@ -71,7 +71,6 @@ class TimerCard extends StatelessWidget {
             Text(
                 [
                   (sess!.type).label,
-                  if (subjectNameOf(snap, sess.subjectId) != null) subjectNameOf(snap, sess.subjectId)!,
                   if (goalTitleOf(snap, sess.goalId) != null) goalTitleOf(snap, sess.goalId)!,
                 ].join(' · '),
                 textAlign: TextAlign.center,
@@ -79,33 +78,6 @@ class TimerCard extends StatelessWidget {
           const SizedBox(height: 18),
           if (!running) ...[
             Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: [
-              SizedBox(
-                width: compact ? double.infinity : 230,
-                child: DropdownButtonFormField<String?>(
-                  initialValue: subjectId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Subject'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('None')),
-                    for (final e in subjectOptions(snap).entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) => onChange(v, null, goalId, type),
-                ),
-              ),
-              SizedBox(
-                width: compact ? double.infinity : 230,
-                child: DropdownButtonFormField<String?>(
-                  key: ValueKey('topic-$subjectId'),
-                  initialValue: topicId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Topic'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('None')),
-                    for (final e in topicOptions(snap, subjectId: subjectId).entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) => onChange(subjectId, v, goalId, type),
-                ),
-              ),
               SizedBox(
                 width: compact ? double.infinity : 230,
                 child: DropdownButtonFormField<String?>(

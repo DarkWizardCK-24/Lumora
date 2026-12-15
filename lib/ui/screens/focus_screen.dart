@@ -222,13 +222,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           style: const TextStyle(color: Colors.white70)),
       const SizedBox(height: 24),
       if (!hasActive && snap != null) ...[
-        dd<String>('Subject', _subjectId, subjectOptions(snap), (v) => setState(() {
-              _subjectId = v;
-              _topicId = null;
-            })),
-        const SizedBox(height: 12),
-        dd<String>('Topic', _topicId, topicOptions(snap, subjectId: _subjectId), (v) => setState(() => _topicId = v)),
-        const SizedBox(height: 12),
         dd<String>('Goal', _goalId, goalOptions(snap), (v) => setState(() => _goalId = v)),
         const SizedBox(height: 12),
         DropdownButtonFormField<SessionType>(

@@ -10,8 +10,6 @@ import 'core/providers/app_providers.dart';
 import 'core/providers/settings_provider.dart';
 import 'core/services/app_database.dart';
 import 'core/services/auth_service.dart';
-import 'core/services/demo_data.dart';
-import 'core/services/repository.dart';
 import 'ui/app.dart';
 import 'ui/auth_root.dart';
 
@@ -39,12 +37,10 @@ Future<void> main() async {
     );
   }
 
-  // Developer shortcuts (screenshots, demos) open a database directly, without a login.
+  // Developer shortcut: open a database file directly, without a login.
   final devDb = Platform.environment['LUMORA_DB'];
-  final devSeed = Platform.environment['LUMORA_SEED_DEMO'] == '1';
-  if (devDb != null || devSeed) {
+  if (devDb != null) {
     final db = await AppDatabase.open(path: devDb);
-    if (devSeed) await seedDemoData(Repository(db)); // developer-only, for README screenshots
     final settings = await AppSettings.load(db);
     runApp(ProviderScope(
       overrides: [

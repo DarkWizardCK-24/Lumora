@@ -139,20 +139,6 @@ class _NoteEditorState extends ConsumerState<NoteEditor> {
                 SizedBox(
                   width: 200,
                   child: DropdownButtonFormField<String?>(
-                    initialValue: n.subjectId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Subject', isDense: true),
-                    items: [const DropdownMenuItem(value: null, child: Text('None')), for (final e in subjectOptions(snap).entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))],
-                    onChanged: (v) {
-                      n.subjectId = v;
-                      _changed();
-                    },
-                  ),
-                ),
-              if (snap != null)
-                SizedBox(
-                  width: 200,
-                  child: DropdownButtonFormField<String?>(
                     initialValue: n.goalId,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Goal', isDense: true),

@@ -8,10 +8,8 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/app_database.dart';
 import '../../core/services/weekly_review_service.dart';
 import '../../core/utils/date_format.dart';
-import '../../core/utils/format.dart';
 import '../../core/utils/responsive.dart';
 import '../utils/app_snack.dart';
-import '../widgets/app_stat_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/page_layout.dart';
 import '../widgets/section_card.dart';
@@ -34,7 +32,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             final base = s.today.subtract(Duration(days: s.today.weekday - 1));
             final weekStart = base.subtract(Duration(days: 7 * offset));
             final r = WeeklyReview.build(s, weekStart);
-            final compact = Responsive.isCompact(context);
             final weekEnd = weekStart.add(const Duration(days: 6));
             return PageBody(children: [
               PageHeader(title: 'Weekly Review', subtitle: 'Generated locally — works offline', actions: [
@@ -49,13 +46,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     icon: const Icon(Icons.bookmark_add_outlined),
                     label: const Text('Save snapshot')),
               ]),
-              AdaptiveGrid(minTile: compact ? 150 : 230, maxColumns: 4, minColumns: 2, children: [
-                StatCard(label: 'Planned', value: '${fmtHours(r.plannedMinutes)} h', footer: 'scheduled this week', icon: Icons.event_note_rounded, colors: Grads.indigo),
-                StatCard(label: 'Actual', value: '${fmtHours(r.actualMinutes)} h', footer: '${r.completedSessions} sessions', icon: Icons.timer_rounded, colors: Grads.emerald),
-                StatCard(label: 'Missed', value: '${r.missedActivities}', footer: 'planned, not done', icon: Icons.event_busy_rounded, colors: Grads.red),
-                StatCard(label: 'Milestones', value: '${r.milestonesDone.length}', footer: 'achieved', icon: Icons.emoji_events_rounded, colors: Grads.amber),
-              ]),
-              const SizedBox(height: 16),
               AdaptiveGrid(minTile: 420, maxColumns: 2, children: [
                 SectionCard(title: 'Goals on track', child: _list(r.onTrack, 'No goals are confidently on track yet.', Icons.check_circle_outline, Palette.success)),
                 SectionCard(title: 'Goals needing attention', child: _list(r.atRisk, 'Nothing at risk — nice.', Icons.warning_amber_rounded, Palette.warning)),

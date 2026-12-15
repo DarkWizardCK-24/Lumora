@@ -13,7 +13,6 @@ import '../widgets/form_dialog.dart';
 List<FieldSpec> goalFields(Snapshot s) => [
       const FText('title', 'Title', required: true),
       const FText('description', 'Description', multiline: true),
-      FChoice('subjectId', 'Subject', subjectOptions(s), allowNone: true),
       const FNumber('currentLevel', 'Current knowledge level (0–10)'),
       const FNumber('targetLevel', 'Target knowledge level (0–10)'),
       const FDate('startDate', 'Start date', required: true),
@@ -48,9 +47,19 @@ Map<String, Object?> goalInitial(Goal? g) => g == null
         'notes': g.notes,
       };
 
+/// New targets only ask for what matters: what, by when, and roughly how long.
+List<FieldSpec> quickTargetFields(Snapshot s) => [
+      const FText('title', 'What do you want to learn?', required: true, hint: 'e.g. Finish Python basics'),
+      const FDate('deadline', 'Finish by', required: true),
+      const FNumber('estHours', 'Total hours you expect it to take', decimal: true, suffix: 'hours'),
+      const FText('description', 'Notes (optional)', multiline: true),
+    ];
+
 Future<void> editGoal(BuildContext context, WidgetRef ref, Snapshot s, {Goal? goal}) async {
   final v = await showForm(context,
-      title: goal == null ? 'New goal' : 'Edit goal', fields: goalFields(s), initial: goalInitial(goal));
+      title: goal == null ? 'Set a target' : 'Edit target',
+      fields: goal == null ? quickTargetFields(s) : goalFields(s),
+      initial: goalInitial(goal));
   if (v == null) return;
   final g = goal ?? Goal(title: v['title'] as String);
   g
@@ -71,5 +80,5 @@ Future<void> editGoal(BuildContext context, WidgetRef ref, Snapshot s, {Goal? go
     ..notes = (v['notes'] as String?) ?? '';
   g.archived = g.status == GoalStatus.archived;
   await ref.read(repoProvider).saveGoal(g);
-  if (context.mounted) toast(context, 'Goal saved');
+  if (context.mounted) toast(context, 'Target saved');
 }

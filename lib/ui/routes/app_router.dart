@@ -19,7 +19,6 @@ import '../screens/more_screen.dart';
 import '../screens/notes_screen.dart';
 import '../screens/review_screen.dart';
 import '../screens/sessions_screen.dart';
-import '../screens/subjects_screen.dart';
 import '../widgets/adaptive_shell.dart';
 
 final appRouter = GoRouter(
@@ -37,7 +36,6 @@ final appRouter = GoRouter(
               path: ':id',
               pageBuilder: (c, s) => _fadePage(s, GoalDetailScreen(goalId: s.pathParameters['id']!))),
         ]),
-        GoRoute(path: '/subjects', pageBuilder: (c, s) => _page(s, const SubjectsScreen())),
         GoRoute(path: '/sessions', pageBuilder: (c, s) => _page(s, const SessionsScreen())),
         GoRoute(path: '/coding', pageBuilder: (c, s) => _page(s, const CodingScreen())),
         GoRoute(path: '/flashcards', pageBuilder: (c, s) => _page(s, const FlashcardsScreen()), routes: [
@@ -59,7 +57,18 @@ final appRouter = GoRouter(
   ],
 );
 
-Page<void> _page(GoRouterState s, Widget child) => NoTransitionPage(key: s.pageKey, child: child);
+Page<void> _page(GoRouterState s, Widget child) => CustomTransitionPage(
+      key: s.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 240),
+      transitionsBuilder: (c, a, _, w) {
+        final curve = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(position: Tween(begin: const Offset(0, 0.015), end: Offset.zero).animate(curve), child: w),
+        );
+      },
+    );
 
 Page<void> _fadePage(GoRouterState s, Widget child) => CustomTransitionPage(
       key: s.pageKey,

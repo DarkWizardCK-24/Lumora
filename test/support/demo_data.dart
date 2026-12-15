@@ -1,20 +1,19 @@
-import '../models/activity.dart';
-import '../models/coding_problem.dart';
-import '../models/enums.dart';
-import '../models/goal.dart';
-import '../models/milestone.dart';
-import '../models/note.dart';
-import '../models/study_session.dart';
-import '../utils/date_format.dart';
-import 'repository.dart';
-import 'seed_data.dart';
+import 'package:lumora/core/models/activity.dart';
+import 'package:lumora/core/models/coding_problem.dart';
+import 'package:lumora/core/models/enums.dart';
+import 'package:lumora/core/models/goal.dart';
+import 'package:lumora/core/models/milestone.dart';
+import 'package:lumora/core/models/note.dart';
+import 'package:lumora/core/models/study_session.dart';
+import 'package:lumora/core/utils/date_format.dart';
+import 'package:lumora/core/models/subject.dart';
+import 'package:lumora/core/models/topic.dart';
+import 'package:lumora/core/services/repository.dart';
 
-/// Developer-only sample data, used to capture README screenshots.
-/// Enabled with the LUMORA_SEED_DEMO=1 environment variable and only when the
-/// database is empty — it never runs for normal users.
+/// Test fixture: fills an empty database so layout tests can run with data.
 Future<void> seedDemoData(Repository repo) async {
   if ((await repo.subjects()).isNotEmpty) return;
-  await addStarterSubjects(repo);
+  await _addSubjects(repo);
   final subjects = {for (final s in await repo.subjects()) s.name: s};
   final today = dayOnly(DateTime.now());
   DateTime inDays(int d) => today.add(Duration(days: d));
@@ -141,5 +140,21 @@ Future<void> seedDemoData(Repository repo) async {
       plannedMinutes: a.$4,
       generated: true,
     ));
+  }
+}
+
+Future<void> _addSubjects(Repository repo) async {
+  const defs = [
+    ('Python', 'Programming', 'code', 0xFF2563EB, ['Functions', 'OOP', 'File handling']),
+    ('Data Structures & Algorithms', 'Problem solving', 'psychology', 0xFF7C3AED, ['Arrays & strings', 'Trees', 'Graphs']),
+    ('SQL & Databases', 'Data', 'data', 0xFF0E7490, ['Joins', 'Indexes']),
+    ('Flutter', 'Mobile', 'phone', 0xFF0891B2, ['Widgets & layout', 'State management']),
+  ];
+  for (final (name, cat, icon, color, topics) in defs) {
+    final s = Subject(name: name, category: cat, icon: icon, color: color, targetHours: 20);
+    await repo.saveSubject(s);
+    for (final t in topics) {
+      await repo.saveTopic(Topic(subjectId: s.id, name: t, estimatedMinutes: 90));
+    }
   }
 }

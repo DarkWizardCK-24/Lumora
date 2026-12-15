@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 /// Lumora design tokens. Light theme is the default; dark is available.
 class Palette {
-  static const brand = Color(0xFF0E7490); // deep cyan
-  static const brandBlue = Color(0xFF2563EB);
-  static const bg = Color(0xFFF3F6FB);
+  static const brand = Color(0xFF4F46E5); // indigo
+  static const brandBlue = Color(0xFF4169E1); // royal blue
+  static const brandDeep = Color(0xFF3730A3); // deep indigo
+  static const bg = Color(0xFFF4F6FF);
   static const surface = Colors.white;
-  static const border = Color(0xFFE2E8F0);
-  static const ink = Color(0xFF0F172A);
-  static const muted = Color(0xFF64748B);
+  static const border = Color(0xFFE3E7F6);
+  static const ink = Color(0xFF111A3E);
+  static const muted = Color(0xFF64709A);
   static const success = Color(0xFF059669);
   static const warning = Color(0xFFF97316);
   static const danger = Color(0xFFDC2626);
@@ -16,6 +17,11 @@ class Palette {
 
 /// Two-stop gradients for the stat cards — each one a different hue.
 class Grads {
+  /// The app's own scheme: indigo into royal blue.
+  static const brand = [Color(0xFF4F46E5), Color(0xFF4169E1)];
+  static const deep = [Color(0xFF3730A3), Color(0xFF4F46E5)];
+  static const royal = [Color(0xFF4169E1), Color(0xFF2F4FC4)];
+  static const bright = [Color(0xFF6366F1), Color(0xFF4F7BF0)];
   static const indigo = [Color(0xFF6366F1), Color(0xFF4F46E5)];
   static const emerald = [Color(0xFF10B981), Color(0xFF059669)];
   static const red = [Color(0xFFEF4444), Color(0xFFDC2626)];
@@ -33,7 +39,7 @@ class Gaps {
 }
 
 class Radii {
-  static const sm = 10.0, md = 14.0, lg = 18.0;
+  static const sm = 12.0, md = 16.0, lg = 20.0;
 }
 
 const subjectColors = <int>[

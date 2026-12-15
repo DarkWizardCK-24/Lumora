@@ -19,7 +19,6 @@ Future<void> editProblem(BuildContext context, WidgetRef ref, Snapshot s, {Codin
         const FText('title', 'Problem title', required: true),
         FChoice('platform', 'Platform', {for (final p in platforms) p: p}),
         const FText('url', 'Problem URL', keyboard: TextInputType.url),
-        FChoice('subjectId', 'Subject', subjectOptions(s), allowNone: true),
         FChoice('difficulty', 'Difficulty', {for (final d in problemDifficulties) d: d}),
         const FText('language', 'Language'),
         const FDateTime('attemptedAt', 'Date attempted'),

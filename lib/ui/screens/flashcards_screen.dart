@@ -6,10 +6,8 @@ import '../../core/models/flashcard.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/repository.dart';
 import '../../core/services/snapshot.dart';
-import '../../core/utils/date_format.dart';
 import '../../core/utils/responsive.dart';
 import '../flows/flashcard_flow.dart';
-import '../widgets/app_stat_card.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/new_action_scope.dart';
@@ -39,19 +37,12 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final compact = Responsive.isCompact(context);
     final decks = <String, List<Flashcard>>{};
     for (final c in s.cards) {
       decks.putIfAbsent(c.deck, () => []).add(c);
     }
     final names = decks.keys.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     final due = s.cardsDue;
-    final todayKey = dateKey(s.today);
-    final reviewedToday = s.cardReviews.where((r) => dateKey(fromMs(r.reviewedAt)) == todayKey).length;
-    final since = s.today.subtract(const Duration(days: 30));
-    final recent = s.cardReviews.where((r) => fromMs(r.reviewedAt).isAfter(since)).toList();
-    final recalled = recent.where((r) => r.grade.index >= CardGrade.good.index).length;
-    final mastered = s.cards.where((c) => c.intervalDays >= _masteredDays).length;
 
     return NewActionScope(
       onNew: () => editCard(context, ref, s),
@@ -64,34 +55,6 @@ class _Body extends ConsumerWidget {
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(due == 0 ? 'All caught up' : 'Review $due due')),
         ]),
-        AdaptiveGrid(minTile: compact ? 150 : 220, maxColumns: 4, minColumns: 2, children: [
-          StatCard(
-              label: 'Due today',
-              value: '$due',
-              footer: due == 0 ? 'Nothing waiting' : 'Tap to review',
-              icon: Icons.style_rounded,
-              colors: Grads.indigo,
-              onTap: due == 0 ? null : () => context.push('/flashcards/review')),
-          StatCard(
-              label: 'Reviewed today',
-              value: '$reviewedToday',
-              footer: '${s.cardReviews.length} all time',
-              icon: Icons.check_circle_outline,
-              colors: Grads.emerald),
-          StatCard(
-              label: 'Mastered',
-              value: '$mastered',
-              footer: 'of ${s.cards.length} cards',
-              icon: Icons.workspace_premium_rounded,
-              colors: Grads.amber),
-          StatCard(
-              label: 'Recall rate',
-              value: recent.isEmpty ? '—' : '${(recalled * 100 / recent.length).round()}%',
-              footer: 'last 30 days',
-              icon: Icons.psychology_rounded,
-              colors: Grads.violet),
-        ]),
-        const SizedBox(height: 16),
         if (names.isEmpty)
           SizedBox(
               height: 320,

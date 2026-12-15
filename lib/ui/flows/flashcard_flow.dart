@@ -4,7 +4,6 @@ import '../../core/models/flashcard.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/repository.dart';
 import '../../core/services/snapshot.dart';
-import '../../core/utils/pickers.dart';
 import '../widgets/form_dialog.dart';
 
 /// Adds or edits a card. [deck] pre-fills the deck name for new cards.
@@ -16,7 +15,6 @@ Future<void> editCard(BuildContext context, WidgetRef ref, Snapshot s,
         const FText('deck', 'Deck', required: true, hint: 'e.g. Dart basics'),
         const FText('front', 'Front (question)', required: true, multiline: true),
         const FText('back', 'Back (answer)', required: true, multiline: true),
-        FChoice('subjectId', 'Subject', subjectOptions(s), allowNone: true),
       ],
       initial: {
         'deck': card?.deck ?? deck,

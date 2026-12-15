@@ -5,7 +5,6 @@ import '../../core/models/note.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
-import '../../core/utils/pickers.dart';
 import '../../core/utils/responsive.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/new_action_scope.dart';
@@ -19,7 +18,6 @@ class NotesScreen extends ConsumerStatefulWidget {
 
 class _NotesScreenState extends ConsumerState<NotesScreen> {
   String query = '';
-  String? subject;
   bool favoritesOnly = false, archived = false;
   Note? editing; // desktop detail pane
 
@@ -44,7 +42,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final notes = ref.watch(notesProvider(query));
-    final snap = ref.watch(snapshotProvider).value;
     final wide = !Responsive.isCompact(context);
     return NewActionScope(
       onNew: _new,
@@ -54,7 +51,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         data: (all) {
           var list = all.where((n) => n.archived == archived).toList();
           if (favoritesOnly) list = list.where((n) => n.favorite).toList();
-          if (subject != null) list = list.where((n) => n.subjectId == subject).toList();
           final listPane = Column(children: [
             Padding(
               padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 16, wide ? 12 : 16, 8),
@@ -75,15 +71,6 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     const SizedBox(width: 6),
                     FilterChip(label: const Text('Archived'), selected: archived, onSelected: (v) => setState(() => archived = v)),
                     const SizedBox(width: 6),
-                    if (snap != null)
-                      for (final e in subjectOptions(snap).entries.take(8))
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: FilterChip(
-                              label: Text(e.value),
-                              selected: subject == e.key,
-                              onSelected: (v) => setState(() => subject = v ? e.key : null)),
-                        ),
                   ]),
                 ),
               ]),

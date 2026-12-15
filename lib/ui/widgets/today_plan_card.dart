@@ -24,11 +24,11 @@ class TodayPlanCard extends ConsumerWidget {
     final plannedTotal = acts.fold<int>(0, (a, b) => a + b.plannedMinutes);
     final actual = s.minutesOn(s.today);
     return SectionCard(
-      title: "Today's plan",
-      trailing: TextButton(onPressed: () => context.go('/calendar?new=1'), child: const Text('Schedule')),
+      title: "Today's learning",
+      trailing: TextButton(onPressed: () => context.go('/calendar?new=1'), child: const Text('Book')),
       child: acts.isEmpty
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Nothing scheduled for today.', style: TextStyle(color: Palette.muted)),
+              const Text('Nothing booked for today.', style: TextStyle(color: Palette.muted)),
               const SizedBox(height: 8),
               Text('Studied so far: ${fmtMinutes(actual)}'),
             ])

@@ -132,6 +132,20 @@ final List<List<String>> schemaMigrations = [
     'CREATE INDEX idx_card_reviews_at ON flashcard_reviews(reviewed_at)',
     'CREATE INDEX idx_attempts_problem ON problem_attempts(problem_id, at)',
   ],
+  [
+    // Checklists and attachments hang off any parent: a milestone, a target or a calendar day.
+    '''CREATE TABLE checklist_items(
+      id TEXT PRIMARY KEY, parent_type TEXT NOT NULL, parent_id TEXT NOT NULL,
+      text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)''',
+    '''CREATE TABLE attachments(
+      id TEXT PRIMARY KEY, parent_type TEXT NOT NULL, parent_id TEXT NOT NULL,
+      kind TEXT NOT NULL, name TEXT NOT NULL, language TEXT NOT NULL DEFAULT '',
+      size INTEGER NOT NULL DEFAULT 0, note_id TEXT, data BLOB,
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)''',
+    'CREATE INDEX idx_checklist_parent ON checklist_items(parent_type, parent_id)',
+    'CREATE INDEX idx_attachments_parent ON attachments(parent_type, parent_id)',
+  ],
 ];
 
 int get schemaVersion => schemaMigrations.length;

@@ -8,9 +8,9 @@ import '../widgets/lumora_logo.dart';
 import '../widgets/recovery_key_dialog.dart';
 import '../widgets/user_avatar.dart';
 
-enum _Mode { choose, signIn, signUp, forgot }
+enum _Mode { signIn, signUp, forgot }
 
-/// Offline account chooser, sign in, sign up and recovery-key password reset.
+/// Sign in, create an account, or reset the password with the recovery key.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.auth, required this.onAuthenticated});
   final AuthService auth;
@@ -25,7 +25,6 @@ class _AuthScreenState extends State<AuthScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _confirm = TextEditingController();
   final _recovery = TextEditingController();
   _Mode _mode = _Mode.signUp;
   List<LocalUser> _accounts = const [];
@@ -49,11 +48,9 @@ class _AuthScreenState extends State<AuthScreen> {
       _loaded = true;
       if (accounts.isEmpty) {
         _mode = _Mode.signUp;
-      } else if (accounts.length == 1 || last != null && accounts.any((a) => a.email == last)) {
-        _email.text = last ?? accounts.first.email;
-        _mode = _Mode.signIn;
       } else {
-        _mode = _Mode.choose;
+        _email.text = last != null && accounts.any((a) => a.email == last) ? last : accounts.first.email;
+        _mode = _Mode.signIn;
       }
     });
   }
@@ -61,7 +58,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void dispose() {
     _lockTimer?.cancel();
-    for (final c in [_name, _email, _password, _confirm, _recovery]) {
+    for (final c in [_name, _email, _password, _recovery]) {
       c.dispose();
     }
     super.dispose();
@@ -71,7 +68,6 @@ class _AuthScreenState extends State<AuthScreen> {
         _mode = m;
         _error = null;
         _password.clear();
-        _confirm.clear();
         _recovery.clear();
         if (email != null) _email.text = email;
       });
@@ -144,14 +140,6 @@ class _AuthScreenState extends State<AuthScreen> {
             : AuthService.validatePassword(v ?? ''),
       );
 
-  Widget _confirmField() => TextFormField(
-        controller: _confirm,
-        obscureText: _hide,
-        onFieldSubmitted: (_) => _submit(),
-        decoration: _dec('Confirm password', Icons.lock_outline),
-        validator: (v) => v != _password.text ? 'Passwords do not match' : null,
-      );
-
   Widget _emailField({bool readOnly = false}) => TextFormField(
         controller: _email,
         readOnly: readOnly,
@@ -178,26 +166,6 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Text(_error!, style: const TextStyle(color: Palette.danger, fontWeight: FontWeight.w600)),
         );
 
-  Widget _chooser() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final a in _accounts)
-          Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              leading: UserAvatar(a),
-              title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(a.email),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _go(_Mode.signIn, email: a.email),
-            ),
-          ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-            onPressed: () => _go(_Mode.signIn, email: ''),
-            icon: const Icon(Icons.login, size: 18),
-            label: const Text('Sign in with another email')),
-        _link('Create a new account', () => _go(_Mode.signUp, email: '')),
-      ]);
-
   List<Widget> _formFields() {
     switch (_mode) {
       case _Mode.signUp:
@@ -211,14 +179,11 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 12),
           _emailField(),
           const SizedBox(height: 12),
-          _passwordField('Password (6+ characters)', action: TextInputAction.next),
-          const SizedBox(height: 12),
-          _confirmField(),
+          _passwordField('Password (6+ characters)'),
           _errorText(),
           const SizedBox(height: 16),
           _primary('Create account'),
-          if (_accounts.isNotEmpty) _link('Back to sign in', () => _go(_Mode.choose)),
-          if (_accounts.isEmpty) _link('Already have an account? Sign in', () => _go(_Mode.signIn)),
+          if (_accounts.isNotEmpty) _link('I already have an account', () => _go(_Mode.signIn)),
         ];
       case _Mode.forgot:
         return [
@@ -235,9 +200,7 @@ class _AuthScreenState extends State<AuthScreen> {
             validator: (v) => normalizeRecoveryKey(v ?? '').length < 20 ? 'Enter your full recovery key' : null,
           ),
           const SizedBox(height: 12),
-          _passwordField('New password (6+ characters)', action: TextInputAction.next),
-          const SizedBox(height: 12),
-          _confirmField(),
+          _passwordField('New password (6+ characters)'),
           _errorText(),
           const SizedBox(height: 16),
           _primary('Reset password'),
@@ -265,7 +228,6 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 16),
           _primary('Sign in'),
           _link('Forgot password?', () => _go(_Mode.forgot)),
-          if (_accounts.length > 1) _link('Switch account', () => _go(_Mode.choose)),
           _link('Create a new account', () => _go(_Mode.signUp, email: '')),
         ];
     }
@@ -274,7 +236,6 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final title = switch (_mode) {
-      _Mode.choose => 'Choose an account',
       _Mode.signIn => 'Welcome back',
       _Mode.signUp => 'Create your account',
       _Mode.forgot => 'Reset your password',
@@ -307,7 +268,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   const Text('Stored and encrypted on this device only.',
                                       textAlign: TextAlign.center, style: TextStyle(color: Palette.muted)),
                                   const SizedBox(height: 18),
-                                  if (_mode == _Mode.choose) _chooser() else ..._formFields(),
+                                  ..._formFields(),
                                 ]),
                           ),
                         ),

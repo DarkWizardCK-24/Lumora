@@ -3,22 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/colors/app_colors.dart';
 import '../../core/models/enums.dart';
-import '../../core/models/goal.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/goal_analyzer.dart';
 import '../../core/services/repository.dart';
-import '../../core/services/snapshot.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
-import '../../core/utils/pickers.dart';
 import '../../core/utils/responsive.dart';
 import '../flows/goal_flow.dart';
 import '../flows/milestone_flow.dart';
-import '../utils/app_snack.dart';
+import '../../core/models/attachment.dart';
 import '../widgets/analysis_panel.dart';
+import '../widgets/attachments_view.dart';
+import '../widgets/checklist_view.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/form_dialog.dart';
 import '../widgets/milestone_tile.dart';
 import '../widgets/page_layout.dart';
 import '../widgets/pill.dart';
@@ -46,28 +44,15 @@ class GoalDetailScreen extends ConsumerWidget {
             final a = GoalAnalyzer.analyze(g, s);
             final repo = ref.read(repoProvider);
             final milestones = s.milestones.where((m) => m.goalId == g.id).toList();
-            final topics = s.topics.where((t) => t.goalId == g.id).toList();
             final sessions = s.sessions.where((x) => x.goalId == g.id).take(8).toList();
-            final subj = subjectNameOf(s, g.subjectId);
-            final subjObj = s.subjects.where((x) => x.id == g.subjectId).firstOrNull;
             return PageBody(children: [
               Row(children: [
                 TextButton.icon(
                     onPressed: () => context.go('/goals'),
                     icon: const Icon(Icons.arrow_back_rounded),
                     label: const Text('All goals')),
-                const Spacer(),
-                if (subjObj != null)
-                  Hero(
-                    tag: 'goal-icon-${g.id}',
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: Color(subjObj.color).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-                      child: Icon(iconFor(subjObj.icon), size: 22, color: Color(subjObj.color)),
-                    ),
-                  ),
               ]),
-              PageHeader(title: g.title, subtitle: [?subj, g.status.label].join(' · '), actions: [
+              PageHeader(title: g.title, subtitle: g.status.label, actions: [
                 OutlinedButton.icon(
                     onPressed: () => editGoal(context, ref, s, goal: g),
                     icon: const Icon(Icons.edit_outlined),
@@ -140,38 +125,8 @@ class GoalDetailScreen extends ConsumerWidget {
                       ? const Text('Break the goal into milestones with due dates.', style: TextStyle(color: Palette.muted))
                       : Column(children: [for (final m in milestones) MilestoneTile(m, s)]),
                 ),
-                SectionCard(
-                  title: 'Linked topics',
-                  trailing: TextButton.icon(
-                      onPressed: () => _linkTopic(context, ref, s, g),
-                      icon: const Icon(Icons.link, size: 18),
-                      label: const Text('Link')),
-                  child: topics.isEmpty
-                      ? const Text('Link topics from your subjects to track evidence-based progress.',
-                          style: TextStyle(color: Palette.muted))
-                      : Column(children: [
-                          for (final t in topics)
-                            CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              dense: true,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: t.status == 'done',
-                              title: Text(t.name),
-                              subtitle: Text('${fmtMinutes(t.estimatedMinutes)} estimated'),
-                              secondary: IconButton(
-                                  tooltip: 'Unlink',
-                                  icon: const Icon(Icons.link_off, size: 18),
-                                  onPressed: () {
-                                    t.goalId = null;
-                                    repo.saveTopic(t);
-                                  }),
-                              onChanged: (v) {
-                                t.status = v == true ? 'done' : 'todo';
-                                repo.saveTopic(t);
-                              },
-                            ),
-                        ]),
-                ),
+                SectionCard(title: 'Checklist', child: ChecklistView(parentType: Parent.goal, parentId: g.id)),
+                SectionCard(title: 'Programs, files and notes', child: AttachmentsView(parentType: Parent.goal, parentId: g.id)),
                 SectionCard(
                   title: 'Recent sessions',
                   child: sessions.isEmpty
@@ -210,21 +165,4 @@ class GoalDetailScreen extends ConsumerWidget {
           Text(v, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
       );
-
-  Future<void> _linkTopic(BuildContext context, WidgetRef ref, Snapshot s, Goal g) async {
-    final avail = s.topics.where((t) => t.goalId == null && (g.subjectId == null || t.subjectId == g.subjectId)).toList();
-    if (avail.isEmpty) {
-      toast(context, 'No unlinked topics${g.subjectId == null ? '' : ' in this goal\'s subject'}. Add topics under Subjects first.');
-      return;
-    }
-    final v = await showForm(context,
-        title: 'Link a topic',
-        fields: [FChoice('topic', 'Topic', {for (final t in avail) t.id: t.name})],
-        submitLabel: 'Link');
-    final id = v?['topic'] as String?;
-    if (id == null) return;
-    final t = avail.firstWhere((x) => x.id == id);
-    t.goalId = g.id;
-    await ref.read(repoProvider).saveTopic(t);
-  }
 }

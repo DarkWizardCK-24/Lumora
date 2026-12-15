@@ -8,6 +8,7 @@ import '../../core/services/snapshot.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/pickers.dart';
+import '../flows/milestone_detail.dart';
 import '../flows/milestone_flow.dart';
 import 'confirmation_dialog.dart';
 import 'pill.dart';
@@ -21,8 +22,11 @@ class MilestoneTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final overdue = !m.done && m.dueDate != null && m.dueDate!.isBefore(s.today);
     final repo = ref.read(repoProvider);
+    final steps = ref.watch(checklistCountsProvider('milestone')).value?[m.id];
+    final files = ref.watch(attachmentCountsProvider('milestone')).value?[m.id] ?? 0;
     return ListTile(
       contentPadding: EdgeInsets.zero,
+      onTap: () => showMilestoneDetail(context, m),
       leading: Checkbox(
         value: m.done,
         onChanged: (v) {
@@ -36,6 +40,8 @@ class MilestoneTile extends ConsumerWidget {
         if (showGoal) goalTitleOf(s, m.goalId) ?? '',
         if (m.dueDate != null) 'Due ${fmtDate(m.dueDate!)}',
         if (m.done) 'Completed ${fmtDate(fromMs(m.completedAt!))}',
+        if (steps != null) '${steps.$1}/${steps.$2} steps',
+        if (files > 0) '$files attached',
         if (m.criteria.isNotEmpty) m.criteria,
       ].where((e) => e.isNotEmpty).join(' · ')),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -43,13 +49,16 @@ class MilestoneTile extends ConsumerWidget {
         PopupMenuButton<String>(
           tooltip: 'More',
           onSelected: (v) async {
-            if (v == 'edit') {
+            if (v == 'open') {
+              await showMilestoneDetail(context, m);
+            } else if (v == 'edit') {
               await editMilestone(context, ref, s, milestone: m);
             } else if (await confirm(context, 'Delete milestone?', 'This removes "${m.title}".')) {
               await repo.deleteMilestone(m.id);
             }
           },
           itemBuilder: (c) => const [
+            PopupMenuItem(value: 'open', child: Text('Checklist and files')),
             PopupMenuItem(value: 'edit', child: Text('Edit')),
             PopupMenuItem(value: 'delete', child: Text('Delete')),
           ],

@@ -4,15 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:lumora/core/providers/app_providers.dart';
 import 'package:lumora/core/providers/settings_provider.dart';
-import 'package:lumora/core/providers/sync_provider.dart';
 import 'package:lumora/core/services/app_database.dart';
-import 'package:lumora/core/services/demo_data.dart';
+import 'support/demo_data.dart';
 import 'package:lumora/core/services/repository.dart';
 import 'package:lumora/ui/app.dart';
 import 'package:lumora/ui/routes/app_router.dart';
 
 const _routes = [
-  '/', '/goals', '/subjects', '/sessions', '/coding', '/notes', '/calendar',
+  '/', '/goals', '/sessions', '/coding', '/notes', '/calendar',
   '/milestones', '/analysis', '/analytics', '/review', '/settings', '/more',
   '/flashcards', '/insights', '/focus',
 ];
@@ -38,7 +37,6 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         dbProvider.overrideWithValue(db),
-        connectivityBinder.overrideWith((ref) {}), // platform plugin is unavailable in unit tests
         initialSettingsProvider.overrideWithValue(const AppSettings()),
       ],
       child: MediaQuery(

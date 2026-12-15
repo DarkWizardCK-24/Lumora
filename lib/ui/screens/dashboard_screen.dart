@@ -6,224 +6,140 @@ import '../../core/colors/app_colors.dart';
 import '../../core/models/enums.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/providers/settings_provider.dart';
-import '../../core/services/coach_service.dart';
 import '../../core/services/goal_analyzer.dart';
 import '../../core/services/snapshot.dart';
 import '../../core/services/streak_engine.dart';
-import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/responsive.dart';
-import '../widgets/app_stat_card.dart';
-import '../widgets/charts/streak_heatmap.dart';
-import '../widgets/charts/subject_pie_chart.dart';
-import '../widgets/charts/weekly_activity_chart.dart';
-import '../widgets/daily_goal_card.dart';
-import '../widgets/level_card.dart';
-import '../widgets/deadlines_list.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/goal_progress_list.dart';
-import '../widgets/next_action_card.dart';
-import '../widgets/onboarding_card.dart';
+import '../widgets/kpi_card.dart';
 import '../widgets/page_layout.dart';
-import '../widgets/quick_actions_bar.dart';
-import '../widgets/recent_activity_list.dart';
+import '../widgets/progress_ring.dart';
 import '../widgets/section_card.dart';
-import '../widgets/start_session_card.dart';
-import '../widgets/tip_card.dart';
 import '../widgets/today_plan_card.dart';
 
+/// "Today": what to learn now, four numbers that matter, and your targets.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final snapAsync = ref.watch(snapshotProvider);
-    return snapAsync.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(e),
-      data: (s) => _Dashboard(s),
-    );
+    return ref.watch(snapshotProvider).when(
+          loading: () => const LoadingView(),
+          error: (e, _) => ErrorView(e),
+          data: (s) => _Today(s),
+        );
   }
 }
 
-class _Dashboard extends ConsumerWidget {
-  const _Dashboard(this.s);
+class _Today extends ConsumerWidget {
+  const _Today(this.s);
   final Snapshot s;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final compact = Responsive.isCompact(context);
     final settings = ref.watch(settingsProvider);
-    final tips = ref.watch(tipsProvider).value ?? const <Tip>[];
-    final streak = StreakEngine.compute(s);
-    final xp = ref.watch(xpProvider);
-    final weekStart = s.today.subtract(Duration(days: s.today.weekday - 1));
-    final weekMin = s.minutesBetween(weekStart, weekStart.add(const Duration(days: 7)));
-    final todayMin = s.minutesOn(s.today);
     final analyses = [
-      for (final g in s.goals.where((g) => !g.archived && g.status != GoalStatus.archived))
+      for (final g in s.goals.where((g) => !g.archived && g.status != GoalStatus.archived && g.status != GoalStatus.completed))
         GoalAnalyzer.analyze(g, s)
     ];
-    final active = s.goals.where((g) => g.status == GoalStatus.inProgress || g.status == GoalStatus.notStarted).length;
-    final completed = s.goals.where((g) => g.status == GoalStatus.completed).length;
-    final solved = s.problems.where((p) => p.result == ProblemResult.solved).length;
-    final msDone = s.milestones.where((m) => m.done).length;
-    final atRisk = analyses
-        .where((a) => a.status == DeadlineStatus.atRisk || a.status == DeadlineStatus.unlikely || a.status == DeadlineStatus.passed)
-        .length;
-    final empty = s.goals.isEmpty && s.subjects.isEmpty && s.sessions.isEmpty;
+    final gap = SizedBox(height: compact ? 14 : 20);
+    final empty = s.goals.isEmpty && s.activities.isEmpty;
 
-    final stats = AdaptiveGrid(
-      minTile: compact ? 150 : 220,
-      maxColumns: 5,
+    final todayMin = s.minutesOn(s.today);
+    final weekStart = s.today.subtract(Duration(days: s.today.weekday - 1));
+    final weekMin = s.minutesBetween(weekStart, weekStart.add(const Duration(days: 7)));
+    final streak = StreakEngine.compute(s).current;
+    final tomorrow = s.today.add(const Duration(days: 1));
+    final booked = s.activities.where((a) => !a.start.isBefore(s.today) && a.start.isBefore(tomorrow) && a.status != 'skipped').toList();
+    final doneCount = booked.where((a) => a.done).length;
+
+    final kpis = AdaptiveGrid(
+      minTile: compact ? 150 : 210,
+      maxColumns: 4,
       minColumns: 2,
       spacing: compact ? 12 : 16,
       children: [
-        StatCard(
-            label: 'Total learning hours',
-            value: fmtHours(s.totalMinutes),
-            footer: '${s.sessions.length} sessions logged',
-            icon: Icons.schedule_rounded,
-            colors: Grads.indigo,
-            onTap: () => context.go('/analytics')),
-        StatCard(
+        KpiCard(
+            label: 'Today',
+            value: todayMin,
+            suffix: ' min',
+            footer: 'Goal ${fmtMinutes(settings.dailyTargetMinutes)}',
+            icon: Icons.bolt_rounded,
+            colors: Grads.brand,
+            onTap: () => context.go('/calendar?day=${DateFormat('yyyy-MM-dd').format(s.today)}')),
+        KpiCard(
             label: 'This week',
-            value: '${fmtHours(weekMin)} h',
-            footer: 'Target ${fmtHours(settings.dailyTargetMinutes * 7)} h',
+            value: weekMin / 60,
+            decimals: 1,
+            suffix: ' h',
+            footer: 'of ${fmtHours(settings.dailyTargetMinutes * 7)} h target',
             icon: Icons.date_range_rounded,
             colors: Grads.emerald,
-            onTap: () => context.go('/review')),
-        StatCard(
-            label: 'Today\'s study time',
-            value: fmtMinutes(todayMin),
-            footer: 'Goal ${fmtMinutes(settings.dailyTargetMinutes)}',
-            icon: Icons.today_rounded,
+            onTap: () => context.go('/calendar')),
+        KpiCard(
+            label: 'Streak',
+            value: streak,
+            suffix: streak == 1 ? ' day' : ' days',
+            footer: 'See your days',
+            icon: Icons.local_fire_department_rounded,
             colors: Grads.orange,
-            onTap: () => context.go('/sessions')),
-        StatCard(
-            label: 'Active goals',
-            value: '$active',
-            footer: '${s.goals.length} total goals',
+            onTap: () => context.go('/calendar')),
+        KpiCard(
+            label: 'Targets',
+            value: analyses.length,
+            footer: analyses.isEmpty ? 'Set your first' : 'in progress',
             icon: Icons.flag_rounded,
             colors: Grads.violet,
             onTap: () => context.go('/goals')),
-        StatCard(
-            label: 'Completed goals',
-            value: '$completed',
-            footer: completed == 0 ? 'None yet' : 'Nicely done',
-            icon: Icons.verified_rounded,
-            colors: Grads.teal,
-            onTap: () => context.go('/goals')),
-        StatCard(
-            label: 'Current streak',
-            value: '${streak.current} d',
-            footer: streak.frozenDays.contains(dateKey(s.today.subtract(const Duration(days: 1)))) ? 'Freeze saved it' : 'Longest ${streak.longest} d',
-            icon: Icons.local_fire_department_rounded,
-            colors: Grads.red,
-            onTap: () => context.go('/analytics')),
-        StatCard(
-            label: 'Active days',
-            value: '${streak.activeDays.length}',
-            footer: 'Days with learning',
-            icon: Icons.event_available_rounded,
-            colors: Grads.amber,
-            onTap: () => context.go('/analytics')),
-        StatCard(
-            label: 'Problems solved',
-            value: '$solved',
-            footer: '${s.problems.length} attempted',
-            icon: Icons.code_rounded,
-            colors: Grads.sky,
-            onTap: () => context.go('/coding')),
-        StatCard(
-            label: 'Cards due',
-            value: '${s.cardsDue}',
-            footer: s.cards.isEmpty ? 'No flashcards yet' : '${s.cards.length} cards total',
-            icon: Icons.style_rounded,
-            colors: Grads.indigo,
-            onTap: () => context.go('/flashcards')),
-        StatCard(
-            label: 'Milestones done',
-            value: '$msDone',
-            footer: '${s.milestones.length - msDone} open',
-            icon: Icons.emoji_events_rounded,
-            colors: Grads.rose,
-            onTap: () => context.go('/milestones')),
-        StatCard(
-            label: 'Goals at risk',
-            value: '$atRisk',
-            footer: atRisk == 0 ? 'All clear' : 'Needs attention',
-            icon: Icons.warning_amber_rounded,
-            colors: Grads.slate,
-            onTap: () => context.go('/analysis')),
       ],
     );
 
-    final dailyGoal = DailyGoalCard(s, settings.dailyTargetMinutes);
-    final levelCard = xp == null ? null : LevelCard(xp, streak);
-    final todayPlan = TodayPlanCard(s);
-    final nextAction = NextActionCard(s, analyses);
-    final weekly = SectionCard(
-        title: 'Weekly study activity',
-        trailing: TextButton(onPressed: () => context.go('/analytics'), child: const Text('Details')),
-        child: WeeklyActivityChart(s, weekStart));
-    final dist = SectionCard(
-        title: 'Subject distribution',
-        trailing: TextButton(onPressed: () => context.go('/subjects'), child: const Text('Subjects')),
-        child: SubjectPieChart(s));
-    final goalProgress = SectionCard(
-        title: 'Goal progress',
-        trailing: TextButton(onPressed: () => context.go('/goals'), child: const Text('All goals')),
-        child: GoalProgressList(analyses));
-    final recent = SectionCard(title: 'Recent activity', child: RecentActivityList(s));
-    final heat = SectionCard(
-        title: 'Streak calendar', child: StreakHeatmap(s, streak.activeDays, compact ? 12 : 20));
-    final deadlines = SectionCard(title: 'Upcoming deadlines', child: DeadlinesList(s));
-    final quick = SectionCard(title: 'Quick actions', child: QuickActionsBar());
+    final hero = _Hero(
+      greeting: _greeting(settings.profileName),
+      date: DateFormat('EEEE, d MMMM').format(s.now),
+      progress: settings.dailyTargetMinutes <= 0 ? 0 : todayMin / settings.dailyTargetMinutes,
+      summary: booked.isEmpty
+          ? 'Nothing booked yet. Plan something small for today.'
+          : '$doneCount of ${booked.length} learnings done today',
+      compact: compact,
+    );
+
+    final plan = TodayPlanCard(s);
+    final targets = SectionCard(
+      title: 'My targets',
+      trailing: TextButton(onPressed: () => context.go('/goals'), child: const Text('See all')),
+      child: analyses.isEmpty
+          ? const Text('No targets yet. Set one to see if you are on track.')
+          : GoalProgressList(analyses),
+    );
 
     return PageBody(children: [
-      PageHeader(
-        title: _greeting(settings.profileName),
-        subtitle: DateFormat('EEEE, d MMMM').format(s.now),
+      FadeSlideIn(child: hero),
+      gap,
+      if (empty) ...[FadeSlideIn(delay: const Duration(milliseconds: 80), child: _StartHere()), gap],
+      FadeSlideIn(delay: const Duration(milliseconds: 120), child: kpis),
+      gap,
+      FadeSlideIn(
+        delay: const Duration(milliseconds: 220),
+        child: compact
+            ? Column(children: [plan, gap, targets])
+            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: plan),
+                const SizedBox(width: 16),
+                Expanded(child: targets),
+              ]),
       ),
-      if (empty) ...[OnboardingCard(), const SizedBox(height: 16)],
-      if (compact) ...[
-        StartSessionCard(),
-        const SizedBox(height: 12),
-        if (levelCard != null) ...[levelCard, const SizedBox(height: 12)],
-        dailyGoal,
-        const SizedBox(height: 12),
-        todayPlan,
-        const SizedBox(height: 12),
-        stats,
-        const SizedBox(height: 12),
-        nextAction,
-        const SizedBox(height: 12),
-        deadlines,
-        const SizedBox(height: 12),
-        goalProgress,
-        const SizedBox(height: 12),
-        heat,
-        const SizedBox(height: 12),
-        weekly,
-        const SizedBox(height: 12),
-        dist,
-        const SizedBox(height: 12),
-        recent,
-        const SizedBox(height: 12),
-        quick,
-        for (final t in tips.take(2)) ...[const SizedBox(height: 12), TipCard(t)],
-      ] else ...[
-        stats,
-        const SizedBox(height: 16),
-        AdaptiveGrid(minTile: 420, maxColumns: 3, children: [?levelCard, dailyGoal, nextAction, todayPlan, quick]),
-        const SizedBox(height: 16),
-        if (tips.isNotEmpty) ...[
-          SectionCard(title: 'Smart coach', child: Column(children: [for (final t in tips.take(3)) TipCard(t)])),
-          const SizedBox(height: 16),
-        ],
-        AdaptiveGrid(minTile: 460, maxColumns: 2, children: [weekly, dist, goalProgress, deadlines, heat, recent]),
-      ],
+      gap,
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+            onPressed: () => context.go('/more'),
+            icon: const Icon(Icons.apps_rounded),
+            label: const Text('More tools: flashcards, coding, progress')),
+      ),
     ]);
   }
 
@@ -231,5 +147,88 @@ class _Dashboard extends ConsumerWidget {
     final h = s.now.hour;
     final g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     return name.isEmpty ? g : '$g, $name';
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.greeting, required this.date, required this.progress, required this.summary, required this.compact});
+  final String greeting, date, summary;
+  final double progress;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = (progress * 100).clamp(0, 999).round();
+    return Container(
+      padding: EdgeInsets.all(compact ? 18 : 26),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF3730A3), Color(0xFF4F46E5), Color(0xFF4169E1)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Palette.brand.withValues(alpha: 0.30), blurRadius: 26, offset: const Offset(0, 12))],
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(greeting, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 21 : 27)),
+            const SizedBox(height: 2),
+            Text(date, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+            const SizedBox(height: 10),
+            Text(summary, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 14),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Palette.brand),
+                  onPressed: () => context.go('/sessions'),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Start learning')),
+              OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
+                  onPressed: () => context.go('/calendar?new=1'),
+                  icon: const Icon(Icons.event_available_rounded),
+                  label: const Text('Book a learning')),
+            ]),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        ProgressRing(
+          value: progress,
+          size: compact ? 84 : 116,
+          stroke: compact ? 9 : 12,
+          color: Colors.white,
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 12 : 16),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('$pct%', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 18 : 24)),
+                Text('of daily goal', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: compact ? 9 : 11)),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Shown only on an empty account: two steps, no more.
+class _StartHere extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: 'Start here',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('1. Set a target: what you want to learn and by when.\n2. Book learning time for it on the calendar.'),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.icon(
+              onPressed: () => context.go('/goals?new=1'), icon: const Icon(Icons.flag_outlined), label: const Text('Set a target')),
+          OutlinedButton.icon(
+              onPressed: () => context.go('/calendar?new=1'),
+              icon: const Icon(Icons.event_available_outlined),
+              label: const Text('Book a learning')),
+        ]),
+      ]),
+    );
   }
 }

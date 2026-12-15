@@ -8,7 +8,7 @@ ThemeData buildTheme(Brightness b, {Color seed = Palette.brand, bool amoled = fa
   final surface = black ? const Color(0xFF0A0A0A) : (dark ? const Color(0xFF111827) : Palette.surface);
   final background = black ? Colors.black : (dark ? const Color(0xFF0B1220) : Palette.bg);
   final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b, surface: surface)
-      .copyWith(primary: dark ? _darkPrimary(seed) : seed);
+      .copyWith(primary: dark ? _darkPrimary(seed) : seed, secondary: Palette.brandBlue);
   final border = black ? const Color(0xFF1F1F1F) : (dark ? const Color(0xFF263244) : Palette.border);
   return ThemeData(
     useMaterial3: true,
@@ -19,7 +19,9 @@ ThemeData buildTheme(Brightness b, {Color seed = Palette.brand, bool amoled = fa
     dividerTheme: DividerThemeData(color: border, space: 1),
     cardTheme: CardThemeData(
       color: scheme.surface,
-      elevation: 0,
+      elevation: dark ? 0 : 2,
+      shadowColor: Palette.brand.withValues(alpha: 0.10),
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.lg), side: BorderSide(color: border)),
@@ -36,6 +38,7 @@ ThemeData buildTheme(Brightness b, {Color seed = Palette.brand, bool amoled = fa
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 46),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm)),
       ),
     ),
@@ -54,6 +57,10 @@ ThemeData buildTheme(Brightness b, {Color seed = Palette.brand, bool amoled = fa
       indicatorColor: scheme.primary.withValues(alpha: 0.14),
       labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
     ),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+    }),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm)),
@@ -68,7 +75,7 @@ ThemeData buildTheme(Brightness b, {Color seed = Palette.brand, bool amoled = fa
 
 /// Brightens a seed for dark surfaces. The default brand keeps its hand-picked cyan.
 Color _darkPrimary(Color seed) {
-  if (seed == Palette.brand) return const Color(0xFF22D3EE);
+  if (seed == Palette.brand) return const Color(0xFF818CF8);
   final hsl = HSLColor.fromColor(seed);
   return hsl.withLightness(hsl.lightness.clamp(0.62, 0.75)).withSaturation((hsl.saturation * 0.95).clamp(0.0, 1.0)).toColor();
 }

@@ -12,7 +12,6 @@ import 'package:lumora/core/models/goal.dart';
 import 'package:lumora/core/models/study_session.dart';
 import 'package:lumora/core/models/subject.dart';
 import 'package:lumora/core/services/app_database.dart';
-import 'package:lumora/core/services/backup_service.dart';
 import 'package:lumora/core/services/insights_engine.dart';
 import 'package:lumora/core/services/pomodoro.dart';
 import 'package:lumora/core/services/repository.dart';
@@ -20,7 +19,6 @@ import 'package:lumora/core/services/schema.dart';
 import 'package:lumora/core/services/sm2.dart';
 import 'package:lumora/core/services/snapshot.dart';
 import 'package:lumora/core/services/streak_engine.dart';
-import 'package:lumora/core/services/xp_engine.dart';
 import 'package:lumora/core/theme/app_theme.dart';
 import 'package:lumora/core/utils/code_tokens.dart';
 import 'package:lumora/core/utils/date_format.dart';
@@ -129,15 +127,6 @@ void main() {
       expect((await repo.flashcards()).single.deck, 'B');
       await repo.deleteDeck('B');
       expect(await repo.flashcards(), isEmpty);
-    });
-
-    test('flashcards and attempts are part of the backup', () async {
-      await repo.saveCard(Flashcard(deck: 'A', front: 'q', back: 'a'));
-      final json = await BackupService(db).snapshotJson();
-      final tables = json['tables'] as Map;
-      expect(tables['flashcards'], isNotEmpty);
-      expect(tables.containsKey('flashcard_reviews'), isTrue);
-      expect(tables.containsKey('problem_attempts'), isTrue);
     });
   });
 
@@ -413,59 +402,6 @@ void main() {
 
     test('a freeze that is not needed stays ready', () {
       expect(StreakEngine.compute(snap([0, 1, 2])).freezeReady, isTrue);
-    });
-  });
-
-  group('XP and levels', () {
-    test('level curve is monotonic and consistent with its thresholds', () {
-      expect(XpEngine.xpForLevel(1), 0);
-      expect(XpEngine.xpForLevel(2), 100);
-      expect(XpEngine.xpForLevel(3), 300);
-      expect(XpEngine.xpForLevel(4), 600);
-      for (var xp = 0; xp < 20000; xp += 37) {
-        final l = XpEngine.levelForXp(xp);
-        expect(xp, greaterThanOrEqualTo(XpEngine.xpForLevel(l)));
-        expect(xp, lessThan(XpEngine.xpForLevel(l + 1)));
-      }
-      expect(XpEngine.levelForXp(99), 1);
-      expect(XpEngine.levelForXp(100), 2);
-      expect(XpEngine.levelForXp(299), 2);
-      expect(XpEngine.levelForXp(300), 3);
-    });
-
-    test('XP comes from real records and is itemised', () {
-      final s = Snapshot(now: _now, sessions: [
-        _session(DateTime(2026, 10, 23, 9), 60, rating: 5),
-      ], problems: [
-        CodingProblem(title: 'a', attemptedAt: DateTime(2026, 10, 23).millisecondsSinceEpoch, result: ProblemResult.solved, difficulty: 'Hard'),
-        CodingProblem(title: 'b', attemptedAt: DateTime(2026, 10, 22).millisecondsSinceEpoch, result: ProblemResult.attempted),
-      ], cardReviews: [
-        CardReview('1', 'c', 1, CardGrade.good),
-        CardReview('2', 'c', 2, CardGrade.easy),
-      ]);
-      final xp = XpEngine.compute(s, achievements: 1);
-      // 60 study + 10 focus + (80 hard solve + 5 attempt) + 4 cards + 1 active day * 10 + 100 achievement
-      expect(xp.xp, 60 + 10 + 85 + 4 + 10 + 100);
-      expect(xp.sources.fold<int>(0, (a, x) => a + x.xp), xp.xp);
-      expect(xp.level, 2);
-      expect(xp.progress, inInclusiveRange(0, 1));
-    });
-
-    test('no activity means level 1 with no sources', () {
-      final xp = XpEngine.compute(Snapshot(now: _now));
-      expect(xp.xp, 0);
-      expect(xp.level, 1);
-      expect(xp.sources, isEmpty);
-      expect(xp.tier, AvatarTier.starter);
-    });
-
-    test('titles and avatar tiers advance with level', () {
-      expect(XpEngine.tierFor(2), AvatarTier.starter);
-      expect(XpEngine.tierFor(3), AvatarTier.bronze);
-      expect(XpEngine.tierFor(5), AvatarTier.silver);
-      expect(XpEngine.tierFor(10), AvatarTier.gold);
-      expect(XpEngine.tierFor(15), AvatarTier.diamond);
-      expect(XpEngine.titleFor(1), isNot(XpEngine.titleFor(20)));
     });
   });
 

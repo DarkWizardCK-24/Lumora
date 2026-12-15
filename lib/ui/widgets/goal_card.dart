@@ -18,7 +18,6 @@ class GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = GoalAnalyzer.analyze(goal, s);
-    final subj = s.subjects.where((x) => x.id == goal.subjectId).firstOrNull;
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.lg),
@@ -27,16 +26,6 @@ class GoalCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (subj != null)
-                Hero(
-                  tag: 'goal-icon-${goal.id}',
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    margin: const EdgeInsets.only(right: 10),
-                    decoration: BoxDecoration(color: Color(subj.color).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                    child: Icon(iconFor(subj.icon), size: 18, color: Color(subj.color)),
-                  ),
-                ),
               Expanded(
                   child: Text(goal.title,
                       maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),

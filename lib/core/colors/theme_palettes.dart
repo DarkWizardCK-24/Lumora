@@ -10,7 +10,7 @@ class AppPalette {
 }
 
 const appPalettes = <AppPalette>[
-  AppPalette('ocean', 'Ocean', Palette.brand, Icons.water_rounded),
+  AppPalette('ocean', 'Indigo', Palette.brand, Icons.water_rounded),
   AppPalette('sunset', 'Sunset', Color(0xFFEA580C), Icons.wb_twilight_rounded),
   AppPalette('forest', 'Forest', Color(0xFF15803D), Icons.park_rounded),
   AppPalette('midnight', 'Midnight', Color(0xFF6366F1), Icons.nightlight_round),

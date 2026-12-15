@@ -1,5 +1,7 @@
 import '../models/goal.dart';
 import '../models/milestone.dart';
+import '../models/attachment.dart';
+import 'attachment_service.dart';
 import 'repository.dart';
 
 extension GoalService on Repository {
@@ -17,8 +19,9 @@ extension GoalService on Repository {
   /// notes and topics are kept and unlinked.
   Future<void> deleteGoal(String id) async {
     for (final m in await milestones(goalId: id)) {
-      await db.delete('goal_milestones', m.id);
+      await deleteMilestone(m.id);
     }
+    await deleteChildrenOf(Parent.goal, id);
     for (final a in await activities(goalId: id)) {
       await db.delete('scheduled_activities', a.id);
     }
@@ -32,6 +35,9 @@ extension GoalService on Repository {
           orderBy: 'due_date IS NULL, due_date, created_at'),
       Milestone.fromMap);
   Future<void> saveMilestone(Milestone m) => db.upsert('goal_milestones', m.toMap());
-  Future<void> deleteMilestone(String id) => db.delete('goal_milestones', id);
+  Future<void> deleteMilestone(String id) async {
+    await deleteChildrenOf(Parent.milestone, id);
+    await db.delete('goal_milestones', id);
+  }
 
 }

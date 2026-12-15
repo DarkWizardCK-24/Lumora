@@ -5,12 +5,12 @@ import '../../core/utils/responsive.dart';
 import '../widgets/adaptive_shell.dart';
 import '../widgets/page_layout.dart';
 
-/// Mobile "More" tab: every page that isn't a bottom tab.
+/// Extra tools, kept out of the main menu so the app stays simple.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    final items = navItems.where((n) => !['/', '/goals', '/calendar', '/analytics'].contains(n.path)).toList();
+    final items = extraItems;
     return PageBody(children: [
       AdaptiveGrid(
         minTile: 150,

@@ -11,7 +11,6 @@ import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/responsive.dart';
 import '../flows/coding_flow.dart';
-import '../widgets/app_stat_card.dart';
 import '../widgets/charts/difficulty_bar_chart.dart';
 import '../widgets/code_view.dart';
 import '../widgets/confirmation_dialog.dart';
@@ -22,7 +21,6 @@ import '../widgets/pill.dart';
 import '../widgets/problem_history_sheet.dart';
 import '../widgets/problem_timer_dialog.dart';
 import '../widgets/section_card.dart';
-import '../widgets/subject_stats_card.dart';
 
 enum _View { problems, vault }
 
@@ -67,7 +65,6 @@ class _CodingScreenState extends ConsumerState<CodingScreen> {
             final queue = s.problems.where((p) => _needsRevisit(p, s.today)).toList()
               ..sort((a, b) => (a.nextReview ?? DateTime(2100)).compareTo(b.nextReview ?? DateTime(2100)));
             if (revisionOnly) list = list.where((p) => _needsRevisit(p, s.today)).toList();
-            final solved = s.problems.where((p) => p.result == ProblemResult.solved).length;
             final compact = Responsive.isCompact(context);
             final patternCounts = <String, (int, int)>{};
             for (final p in s.problems.where((p) => p.pattern.isNotEmpty)) {
@@ -81,32 +78,10 @@ class _CodingScreenState extends ConsumerState<CodingScreen> {
                 PageHeader(title: 'Coding Practice', subtitle: 'Works offline — no external API needed', actions: [
                   FilledButton.icon(onPressed: () => editProblem(context, ref, s), icon: const Icon(Icons.add), label: const Text('Log problem')),
                 ]),
-                AdaptiveGrid(minTile: compact ? 150 : 230, maxColumns: 4, minColumns: 2, children: [
-                  StatCard(label: 'Solved', value: '$solved', footer: '${s.problems.length} logged', icon: Icons.check_circle_outline, colors: Grads.emerald),
-                  StatCard(
-                      label: 'Revision queue',
-                      value: '${queue.length}',
-                      footer: 'Review soon',
-                      icon: Icons.replay_rounded,
-                      colors: Grads.orange,
-                      onTap: () => setState(() {
-                            view = _View.problems;
-                            revisionOnly = !revisionOnly;
-                          })),
-                  StatCard(label: 'Practice time', value: fmtHours(s.problems.fold<int>(0, (a, p) => a + p.minutes)), footer: 'hours on problems', icon: Icons.timer_outlined, colors: Grads.sky),
-                  StatCard(
-                      label: 'Success rate',
-                      value: s.problems.isEmpty ? '—' : '${(solved * 100 / s.problems.length).round()}%',
-                      footer: 'solved of attempted',
-                      icon: Icons.trending_up_rounded,
-                      colors: Grads.violet),
-                ]),
-                const SizedBox(height: 16),
                 if (queue.isNotEmpty) ...[_ResurfaceCard(queue, s.today), const SizedBox(height: 16)],
                 if (s.problems.isNotEmpty)
                   AdaptiveGrid(minTile: 420, maxColumns: 2, children: [
                     SectionCard(title: 'Difficulty distribution', child: DifficultyBarChart(s.problems)),
-                    SectionCard(title: 'By subject / topic', child: SubjectStatsCard(s)),
                   ]),
                 if (patternCounts.isNotEmpty) ...[
                   const SizedBox(height: 16),

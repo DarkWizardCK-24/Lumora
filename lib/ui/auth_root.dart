@@ -12,7 +12,7 @@ import '../core/providers/session_provider.dart';
 import '../core/providers/settings_provider.dart';
 import '../core/services/app_database.dart';
 import '../core/services/auth_service.dart';
-import '../core/services/roadmap_python_mastery.dart';
+import '../core/services/legacy_cleanup.dart';
 import '../core/theme/app_theme.dart';
 import 'app.dart';
 import 'routes/app_router.dart';
@@ -86,9 +86,9 @@ class _AuthRootState extends State<AuthRoot> with WindowListener {
       final path = await widget.auth.openData(r.user, r.key);
       final db = await AppDatabase.open(path: path);
       try {
-        await addPythonRoadmapOnce(db);
+        await removeLegacyRoadmap(db);
       } catch (e, st) {
-        Logger('roadmap').severe('Could not add the Python roadmap', e, st);
+        Logger('cleanup').severe('Could not remove the old sample roadmap', e, st);
       }
       var settings = await AppSettings.load(db);
       if (settings.profileName.isEmpty) settings = settings.copyWith(profileName: r.user.name);
