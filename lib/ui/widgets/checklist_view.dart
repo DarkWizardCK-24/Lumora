@@ -4,6 +4,7 @@ import '../../core/colors/app_colors.dart';
 import '../../core/models/attachment.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/attachment_service.dart';
+import 'form_dialog.dart';
 
 /// A tick-list for a milestone, target or day. Type an item and press Enter to add it.
 class ChecklistView extends ConsumerStatefulWidget {
@@ -32,6 +33,19 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
     await ref.read(repoProvider).saveChecklistItem(ChecklistItem(
         parentType: widget.parentType, parentId: widget.parentId, text: t, position: items.length));
     _focus.requestFocus();
+  }
+
+  Future<void> _edit(ChecklistItem i) async {
+    final v = await showForm(context,
+        title: 'Edit step',
+        submitLabel: 'Save',
+        fields: const [FText('text', 'Step', required: true, multiline: true)],
+        initial: {'text': i.text});
+    if (v == null) return;
+    final t = (v['text'] as String).trim();
+    if (t.isEmpty || t == i.text) return;
+    i.text = t;
+    await ref.read(repoProvider).saveChecklistItem(i);
   }
 
   @override
@@ -78,10 +92,10 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
               repo.saveChecklistItem(i);
             },
             title: Text(i.text, style: TextStyle(decoration: i.done ? TextDecoration.lineThrough : null, color: i.done ? Palette.muted : null)),
-            secondary: IconButton(
-                tooltip: 'Remove',
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: () => repo.deleteChecklistItem(i.id)),
+            secondary: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined, size: 18), onPressed: () => _edit(i)),
+              IconButton(tooltip: 'Remove', icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => repo.deleteChecklistItem(i.id)),
+            ]),
           ),
         ),
       const SizedBox(height: 6),

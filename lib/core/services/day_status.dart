@@ -38,11 +38,17 @@ String dayStatusLabel(DayStatus s) => switch (s) {
 DayStatus dayStatus(Snapshot s, DateTime day) {
   final d = dayOnly(day);
   final next = d.add(const Duration(days: 1));
-  final booked = s.activities.where((a) => !a.start.isBefore(d) && a.start.isBefore(next) && a.status != 'skipped').toList();
+  // Activities and milestones put on the day both count; ticking them all makes the day done.
+  final booked = <bool>[
+    for (final a in s.activities)
+      if (!a.start.isBefore(d) && a.start.isBefore(next) && a.status != 'skipped') a.done,
+    for (final m in s.milestones)
+      if (m.dueDate != null && dayOnly(m.dueDate!) == d && s.goals.any((g) => g.id == m.goalId && !g.archived)) m.done,
+  ];
   if (booked.isEmpty) {
     return s.minutesOn(d) >= s.minQualifyingMinutes ? DayStatus.logged : DayStatus.none;
   }
-  final done = booked.where((a) => a.done).length;
+  final done = booked.where((x) => x).length;
   if (done == booked.length) return DayStatus.done;
   if (done > 0) return DayStatus.partial;
   return d.isBefore(s.today) ? DayStatus.missed : DayStatus.upcoming;

@@ -22,12 +22,18 @@ class SectionCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.primary),
+                  ),
                   Expanded(
                       child: Text(title!,
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700))),
+                              ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2))),
                   if (trailing != null) Flexible(child: Align(alignment: Alignment.centerRight, child: trailing!)),
                 ]),
               ),

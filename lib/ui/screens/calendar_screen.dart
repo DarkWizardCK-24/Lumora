@@ -14,8 +14,10 @@ import '../../core/services/day_status.dart';
 import '../../core/services/snapshot.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/format.dart';
+import '../../core/utils/pickers.dart';
 import '../../core/utils/responsive.dart';
 import '../flows/activity_flow.dart';
+import '../flows/day_plan_flow.dart';
 import '../flows/goal_flow.dart';
 import '../widgets/attachments_view.dart';
 import '../widgets/calendar_day_list.dart';
@@ -25,6 +27,7 @@ import '../widgets/calendar_month_view.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/new_action_scope.dart';
 import '../widgets/page_layout.dart';
+import '../widgets/progress_bar.dart';
 import '../widgets/section_card.dart';
 
 /// One simple page: pick a day, see what is booked, book learning, set a target, jot a note.
@@ -56,10 +59,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   List<CalendarItem> _items(Snapshot s) => [
-        for (final a in s.activities.where((a) => a.status != 'skipped'))
-          CalendarItem(a.start, a.title, a.done ? Palette.muted : Theme.of(context).colorScheme.primary,
+        for (final a in s.activities)
+          CalendarItem(a.start, a.title, a.done || a.status == 'skipped' ? Palette.muted : Theme.of(context).colorScheme.primary,
               a.done ? Icons.check_circle : Icons.circle_outlined,
-              activity: a, sub: '${DateFormat.jm().format(a.start)} · ${fmtMinutes(a.plannedMinutes)}'),
+              activity: a, sub: '${DateFormat.jm().format(a.start)} · ${fmtMinutes(a.plannedMinutes)}${a.status == 'skipped' ? ' · Skipped' : ''}'),
+        for (final m in s.milestones.where((m) => m.dueDate != null && s.goals.any((g) => g.id == m.goalId && !g.archived)))
+          CalendarItem(m.dueDate!, m.title, m.done ? Palette.success : Palette.warning, Icons.flag_circle_outlined,
+              milestone: m, sub: 'Milestone · ${goalTitleOf(s, m.goalId) ?? ''}'),
         for (final g in s.goals.where((g) => g.deadline != null && g.status != GoalStatus.completed && !g.archived))
           CalendarItem(g.deadline!, 'Due: ${g.title}', Palette.danger, Icons.flag_rounded, sub: 'Target due date'),
       ];
@@ -122,8 +128,9 @@ class _DayPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final planned = items.where((i) => i.activity != null && sameDay(i.when, day));
-    final minutes = planned.fold<int>(0, (a, i) => a + i.activity!.plannedMinutes);
+    final planned = items.where((i) => (i.activity != null || i.milestone != null) && sameDay(i.when, day));
+    final live = planned.where((i) => i.activity?.status != 'skipped').toList();
+    final minutes = live.fold<int>(0, (a, i) => a + (i.activity?.plannedMinutes ?? i.milestone!.estimatedMinutes));
     final isToday = sameDay(day, s.today);
     final status = dayStatus(s, day);
     final running = goalsRunningOn(s, day);
@@ -139,19 +146,39 @@ class _DayPanel extends ConsumerWidget {
               decoration: BoxDecoration(color: dayStatusColor(status).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
               child: Text(dayStatusLabel(status), style: TextStyle(color: dayStatusColor(status), fontWeight: FontWeight.w800)),
             ),
-          if (planned.isEmpty && !items.any((i) => sameDay(i.when, day)))
+          if (!items.any((i) => sameDay(i.when, day)))
             const EmptyInline(text: 'Nothing booked for this day yet.')
           else ...[
-            if (minutes > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text('${fmtMinutes(minutes)} booked', style: const TextStyle(color: Palette.muted)),
-              ),
+            if (live.isNotEmpty)
+              Builder(builder: (_) {
+                final doneN = live.where((i) => i.isDone).length;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: ProgressBar(live.isEmpty ? 0 : doneN / live.length, color: doneN == live.length && live.isNotEmpty ? Palette.success : null, height: 7)),
+                      const SizedBox(width: 10),
+                      Text('$doneN/${live.length} done', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                    ]),
+                    const SizedBox(height: 4),
+                    if (minutes > 0) Text('${fmtMinutes(minutes)} planned', style: const TextStyle(color: Palette.muted, fontSize: 12)),
+                  ]),
+                );
+              }),
             CalendarDayList(day, items, s),
           ],
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(
+                onPressed: () => addMilestoneToDay(context, ref, s, day),
+                icon: const Icon(Icons.add_task_rounded),
+                label: const Text('Add milestone')),
+            if (live.isNotEmpty)
+              OutlinedButton.icon(
+                  onPressed: () => setDayDone(ref, s, day, live.any((i) => !i.isDone)),
+                  icon: Icon(live.any((i) => !i.isDone) ? Icons.done_all_rounded : Icons.undo_rounded),
+                  label: Text(live.any((i) => !i.isDone) ? 'Mark day done' : 'Reopen day')),
+            OutlinedButton.icon(
                 onPressed: () => editActivity(context, ref, s, day: day),
                 icon: const Icon(Icons.event_available_rounded),
                 label: const Text('Book a learning')),

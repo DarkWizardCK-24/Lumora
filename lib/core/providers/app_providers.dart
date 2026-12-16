@@ -39,6 +39,7 @@ final snapshotProvider = FutureProvider<Snapshot>((ref) async {
     cards: await repo.flashcards(),
     cardReviews: await repo.cardReviews(),
     attempts: await repo.attempts(),
+    milestoneSteps: await repo.checklistCounts('milestone'),
     availability: await repo.availability(),
     minQualifyingMinutes: settings.minQualifyingMinutes,
     dailyTargetMinutes: settings.dailyTargetMinutes,

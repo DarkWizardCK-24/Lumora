@@ -50,7 +50,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                     action: FilledButton(onPressed: () => editGoal(context, ref, s), child: const Text('Set a target'))),
               )
             else
-              AdaptiveGrid(minTile: 320, maxColumns: 3, children: [for (final g in goals) GoalCard(g, s)]),
+              AdaptiveGrid(minTile: 260, maxColumns: 4, children: [for (final g in goals) GoalCard(g, s)]),
           ]),
         );
       },

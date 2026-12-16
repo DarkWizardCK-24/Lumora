@@ -49,7 +49,7 @@ class CalendarMonthView extends StatelessWidget {
     final color = dayStatusColor(status);
     final goals = goalsRunningOn(s, day);
     final deadline = isDeadlineDay(s, day);
-    final titles = items.where((i) => i.activity != null && sameDay(i.when, day)).toList();
+    final titles = items.where((i) => (i.activity != null || i.milestone != null) && sameDay(i.when, day)).toList();
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final icon = switch (status) {
       DayStatus.done => Icons.check_circle_rounded,
@@ -98,7 +98,7 @@ class CalendarMonthView extends StatelessWidget {
                         child: Text(i.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: i.activity!.done ? Palette.muted : null, decoration: i.activity!.done ? TextDecoration.lineThrough : null)),
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: i.isDone ? Palette.muted : null, decoration: i.isDone ? TextDecoration.lineThrough : null)),
                       ),
                 ]),
               ),
@@ -135,11 +135,14 @@ class CalendarLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget chip(Widget mark, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-          mark,
-          const SizedBox(width: 5),
-          Text(text, style: const TextStyle(fontSize: 12, color: Palette.muted)),
-        ]);
+    Widget chip(Widget mark, String text) => ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 150),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            mark,
+            const SizedBox(width: 5),
+            Flexible(child: Text(text, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Palette.muted))),
+          ]),
+        );
     Widget box(Color c) => Container(width: 14, height: 14, decoration: BoxDecoration(color: c.withValues(alpha: 0.3), border: Border.all(color: c), borderRadius: BorderRadius.circular(4)));
     return Wrap(spacing: 14, runSpacing: 6, alignment: WrapAlignment.center, children: [
       chip(box(DayColors.done), 'All done'),

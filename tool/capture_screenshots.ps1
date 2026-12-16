@@ -1,5 +1,6 @@
 # Captures README screenshots from the Windows debug build using demo data.
 # Usage: powershell -File tool/capture_screenshots.ps1   (after `flutter build windows --debug`)
+# The demo database is built first by tool/make_demo_db_test.dart.
 $ErrorActionPreference = 'Stop'
 $scale = 1.25   # Windows display scaling; sizes below are logical pixels
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
@@ -21,24 +22,29 @@ $out = Join-Path $root 'docs\screenshots'
 New-Item -ItemType Directory -Force $out | Out-Null
 $db = Join-Path $env:TEMP 'lumora-demo.db'
 Remove-Item "$db*" -ErrorAction SilentlyContinue
+$env:LUMORA_DEMO_OUT = $db
+Push-Location $root
+flutter test tool/make_demo_db_test.dart | Out-Null
+Pop-Location
+Remove-Item Env:LUMORA_DEMO_OUT
+if (-not (Test-Path $db)) { throw 'demo database was not created' }
 
 $shots = @(
-  @{n='desktop-dashboard'; r='/'; w=1500; h=780},
-  @{n='desktop-goals'; r='/goals'; w=1500; h=780},
-  @{n='desktop-sessions'; r='/sessions'; w=1500; h=780},
+  @{n='desktop-today'; r='/'; w=1500; h=780},
   @{n='desktop-calendar'; r='/calendar'; w=1500; h=780},
-  @{n='desktop-analysis'; r='/analysis'; w=1500; h=780},
-  @{n='desktop-analytics'; r='/analytics'; w=1500; h=780},
+  @{n='desktop-targets'; r='/goals'; w=1500; h=780},
   @{n='desktop-notes'; r='/notes'; w=1500; h=780},
+  @{n='desktop-study-timer'; r='/sessions'; w=1500; h=780},
+  @{n='desktop-progress'; r='/analytics'; w=1500; h=780},
   @{n='desktop-settings'; r='/settings'; w=1500; h=780},
-  @{n='mobile-dashboard'; r='/'; w=390; h=780},
-  @{n='mobile-goals'; r='/goals'; w=390; h=780},
+  @{n='mobile-today'; r='/'; w=390; h=780},
   @{n='mobile-calendar'; r='/calendar'; w=390; h=780},
-  @{n='mobile-insights'; r='/analytics'; w=390; h=780},
+  @{n='mobile-targets'; r='/goals'; w=390; h=780},
+  @{n='mobile-notes'; r='/notes'; w=390; h=780},
   @{n='mobile-more'; r='/more'; w=390; h=780}
 )
 foreach ($s in $shots) {
-  $env:LUMORA_DB = $db; $env:LUMORA_SEED_DEMO = '1'; $env:LUMORA_ROUTE = $s.r
+  $env:LUMORA_DB = $db; $env:LUMORA_ROUTE = $s.r
   $env:LUMORA_WINDOW = "$($s.w)x$($s.h)"
   $p = Start-Process $exe -PassThru
   Start-Sleep -Seconds 7

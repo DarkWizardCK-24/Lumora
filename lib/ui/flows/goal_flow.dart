@@ -73,7 +73,7 @@ Future<void> editGoal(BuildContext context, WidgetRef ref, Snapshot s, {Goal? go
     ..estimatedMinutes = v['estHours'] == null ? null : ((v['estHours'] as num) * 60).round()
     ..remainingMinutes = v['remHours'] == null ? null : ((v['remHours'] as num) * 60).round()
     ..priority = int.parse((v['priority'] as String?) ?? '2')
-    ..status = GoalStatus.values.byName((v['status'] as String?) ?? 'notStarted')
+    ..status = GoalStatus.values.byName((v['status'] as String?) ?? (goal == null ? 'inProgress' : g.status.name))
     ..tags = (v['tags'] as String?) ?? ''
     ..manualProgress = (v['manualProgress'] as int?)?.clamp(0, 100)
     ..criteria = (v['criteria'] as String?) ?? ''

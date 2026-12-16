@@ -1,4 +1,6 @@
+import 'dart:typed_data';
 import 'package:lumora/core/models/activity.dart';
+import 'package:lumora/core/models/attachment.dart';
 import 'package:lumora/core/models/coding_problem.dart';
 import 'package:lumora/core/models/enums.dart';
 import 'package:lumora/core/models/goal.dart';
@@ -8,6 +10,7 @@ import 'package:lumora/core/models/study_session.dart';
 import 'package:lumora/core/utils/date_format.dart';
 import 'package:lumora/core/models/subject.dart';
 import 'package:lumora/core/models/topic.dart';
+import 'package:lumora/core/services/attachment_service.dart';
 import 'package:lumora/core/services/repository.dart';
 
 /// Test fixture: fills an empty database so layout tests can run with data.
@@ -141,6 +144,47 @@ Future<void> seedDemoData(Repository repo) async {
       generated: true,
     ));
   }
+
+  // A fortnight of past bookings so the calendar shows done, partly done and missed days.
+  Future<void> book(String title, int dayOffset, int minutes, {required bool done, Goal? goal}) async {
+    final start = DateTime(today.year, today.month, today.day, 19).add(Duration(days: dayOffset));
+    await repo.saveActivity(Activity(
+      title: title,
+      goalId: (goal ?? python).id,
+      plannedStart: start.millisecondsSinceEpoch,
+      plannedEnd: start.add(Duration(minutes: minutes)).millisecondsSinceEpoch,
+      plannedMinutes: minutes,
+      status: done ? 'done' : 'planned',
+    ));
+  }
+
+  await book('Python: loops', -9, 60, done: true);
+  await book('Python: functions', -8, 60, done: true);
+  await book('DSA: arrays', -8, 45, done: true, goal: dsa);
+  await book('Python: files', -7, 60, done: false);
+  await book('DSA: two pointers', -6, 45, done: true, goal: dsa);
+  await book('Python: OOP', -5, 60, done: true);
+  await book('DSA: stacks', -5, 45, done: false, goal: dsa);
+  await book('Python: exceptions', -3, 60, done: true);
+  await book('DSA: binary search', -2, 45, done: false, goal: dsa);
+  await book('Python: modules', -1, 60, done: true);
+  await book('DSA: hash maps', 3, 45, done: false, goal: dsa);
+  await book('Python: OOP project', 4, 90, done: false);
+
+  // A milestone with a checklist and a program attached, plus a checklist and note for today.
+  final cli = (await repo.milestones(goalId: python.id)).firstWhere((m) => m.title.startsWith('Build a CLI'));
+  for (final (i, t) in ['Plan the commands', 'Write the Expense class', 'Save data to a file', 'Add tests'].indexed) {
+    await repo.saveChecklistItem(ChecklistItem(parentType: Parent.milestone, parentId: cli.id, text: t, done: i < 2, position: i));
+  }
+  const code = 'class Expense:\n    def __init__(self, name, amount):\n        self.name = name\n        self.amount = amount\n\n    def __str__(self):\n        return f"{self.name}: {self.amount}"\n';
+  final bytes = Uint8List.fromList(code.codeUnits);
+  await repo.saveAttachment(Attachment(
+      parentType: Parent.milestone, parentId: cli.id, kind: 'code', name: 'expense.py', language: 'Python', size: bytes.length, data: bytes));
+  final todayKey = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+  for (final (i, t) in ['Revise yesterday\'s notes', 'Solve 2 array problems', 'Log the session'].indexed) {
+    await repo.saveChecklistItem(ChecklistItem(parentType: Parent.day, parentId: todayKey, text: t, done: i == 0, position: i));
+  }
+  await repo.saveNote(Note(title: 'Notes · today', body: 'Loops finally clicked. Need more practice with nested ones.', tags: 'day-$todayKey'));
 }
 
 Future<void> _addSubjects(Repository repo) async {

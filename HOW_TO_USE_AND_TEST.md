@@ -73,7 +73,6 @@ flutter run -d windows `
 ```
 
 Without these, Settings → Account shows sync as not configured and the app stays local-only.
-Deploy `firestore.rules` to the project first. See `SYNC_DESIGN.md`.
 
 ---
 

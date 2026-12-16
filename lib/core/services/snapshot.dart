@@ -21,6 +21,7 @@ class Snapshot {
     this.cards = const [],
     this.cardReviews = const [],
     this.attempts = const [],
+    this.milestoneSteps = const {},
     Map<int, int>? availability,
     DateTime? now,
     this.minQualifyingMinutes = 5,
@@ -39,6 +40,7 @@ class Snapshot {
   final List<Flashcard> cards;
   final List<CardReview> cardReviews;
   final List<ProblemAttempt> attempts;
+  final Map<String, (int, int)> milestoneSteps; // milestone id -> (done, total) checklist steps
   final Map<int, int> availability; // weekday(1..7) -> minutes
   final DateTime now;
   final int minQualifyingMinutes, dailyTargetMinutes, studyHour;

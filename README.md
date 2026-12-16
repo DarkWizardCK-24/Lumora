@@ -3,92 +3,126 @@
 </p>
 
 <h1 align="center">Lumora</h1>
-<p align="center">![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)</p>
-<p align="center"><b>Learning Tracker — an offline-first personal learning OS</b><br/>
-Plan goals, track study sessions, practise code, take notes and finish what you start — by realistic deadlines.</p>
+<p align="center">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white" />
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" />
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white" />
+  <img alt="Android" src="https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white" />
+</p>
+<p align="center"><b>A calendar-first learning planner</b><br/>
+Set a target, book your learning on the calendar, tick it off, and watch each day turn green.</p>
+
+<p align="center">
+  <img src="docs/thumbnails/lumora-thumb-2-devices.png" alt="Lumora on desktop and phone" width="90%" />
+</p>
 
 ---
 
 ## About
 
-Lumora answers the questions a self-taught developer asks every day:
+Lumora answers three everyday questions for anyone learning something big (a language, Python, DSA, an exam):
 
-*What should I study today? How much time have I invested? Can I really finish this goal by the deadline? Am I falling behind — and what should I change?*
+*What should I learn today? Did I actually do it? Am I on track for my deadline?*
 
-Everything is computed on your device from **your own records**. There is no fake data, no hard-coded progress, and nothing requires an internet connection. Sign in only if you want optional cloud backup and multi-device sync.
+Everything lives **on your device**, encrypted behind your account. There is no cloud, no sign-up with a server and nothing needs the internet.
+
+## How it works
+
+1. **Set a target** — what you want to learn and by when (for example "Finish Python basics by 30 Nov").
+2. **Book learning** — pick a day on the calendar, say what you will learn, for how long, and optionally repeat it (every day, weekdays, weekly).
+3. **Do it and tick it off** — start the study timer or just tick the booking. The calendar colours the day for you.
+4. **Break big steps down** — add milestones to a target. Give each a checklist, and attach the programs, files and notes you wrote while practising.
 
 ## Screenshots
 
 ### Desktop
 
-| Dashboard | My Learning |
+| Today | Calendar |
 |---|---|
-| ![Dashboard](docs/screenshots/desktop-dashboard.png) | ![Goals](docs/screenshots/desktop-goals.png) |
+| ![Today](docs/screenshots/desktop-today.png) | ![Calendar](docs/screenshots/desktop-calendar.png) |
 
-| Smart Analysis | Analytics |
+| Targets | Notes |
 |---|---|
-| ![Analysis](docs/screenshots/desktop-analysis.png) | ![Analytics](docs/screenshots/desktop-analytics.png) |
+| ![Targets](docs/screenshots/desktop-targets.png) | ![Notes](docs/screenshots/desktop-notes.png) |
 
-| Calendar & Planner | Study Sessions |
+| Study timer | Progress |
 |---|---|
-| ![Calendar](docs/screenshots/desktop-calendar.png) | ![Sessions](docs/screenshots/desktop-sessions.png) |
-
-| Notes | Settings |
-|---|---|
-| ![Notes](docs/screenshots/desktop-notes.png) | ![Settings](docs/screenshots/desktop-settings.png) |
+| ![Study timer](docs/screenshots/desktop-study-timer.png) | ![Progress](docs/screenshots/desktop-progress.png) |
 
 ### Mobile
 
 <p align="center">
-  <img src="docs/screenshots/mobile-dashboard.png" width="19%" />
-  <img src="docs/screenshots/mobile-goals.png" width="19%" />
+  <img src="docs/screenshots/mobile-today.png" width="19%" />
   <img src="docs/screenshots/mobile-calendar.png" width="19%" />
-  <img src="docs/screenshots/mobile-insights.png" width="19%" />
+  <img src="docs/screenshots/mobile-targets.png" width="19%" />
+  <img src="docs/screenshots/mobile-notes.png" width="19%" />
   <img src="docs/screenshots/mobile-more.png" width="19%" />
 </p>
 
 ## Features
 
+The menu has five items: **Today, Calendar, Targets, Notes, Settings**. Everything else sits one tap away under "More tools".
+
 | Area | What you get |
 |---|---|
-| **Dashboard** | Ten gradient KPI cards (each opens its page), today's plan, weekly activity chart, subject distribution, goal progress, streak heatmap, upcoming deadlines, recent activity, a smart next action and quick actions. |
-| **My Learning** | Goals with grid, list and board views, search, filters and sorting; milestone timeline; linked topics; manual or evidence-based progress. Time spent alone is never treated as mastery. |
-| **Subjects & topics** | Colour and icon subjects; topics with effort, difficulty, prerequisites and revision status; optional starter templates (Python, DSA, SQL, FastAPI, Linux, DevOps, Cybersecurity, Cloud, Flutter). |
-| **Study sessions** | Start, pause, resume, stop and cancel. Duration comes from saved timestamps, so sessions survive restarts. Manual backdated sessions. |
-| **Coding practice** | Problems with platform, difficulty, result, time, attempts, approach and a revision queue; difficulty and topic statistics. |
-| **Notes** | Markdown-style notes with autosave and a saved/unsaved indicator, favourites, archive, tags and instant local search. |
-| **Calendar & planner** | Month, week, day and agenda views; planned time kept separate from actual time; move, skip, complete and reschedule. |
-| **Smart Analysis** | Explainable offline forecasts: remaining effort, optimistic / realistic / conservative finish dates, confidence, required daily and weekly effort, capacity vs. gap, risks and realistic alternatives. |
-| **Plan generator** | Splits a goal into study, practice, revision and assessment blocks within your availability, previews the plan first, and keeps completed work. |
-| **Coach & tips** | Dismissible tips that explain why they appeared and what to do next. |
-| **Analytics & weekly review** | Filter by range, subject, goal and session type; planned vs. actual hours, consistency, deadline performance, revision backlog and a weekly summary. |
-| **Streaks & achievements** | Calculated from your real activity, including backdated and deleted sessions. |
-| **Backup & export** | JSON backup, preview before restore, CSV and PDF export. |
-| **Cloud sync (optional)** | Firebase sign-in and sync with an offline queue, automatic retries and a conflict-resolution screen. |
-| **Desktop experience** | Collapsible sidebar, global search, quick-add, sync status, notification centre and keyboard shortcuts. |
-| **Mobile experience** | Bottom navigation (Home · Learning · Planner · Insights · More), bottom-sheet forms and a today-first home screen. |
+| **Today** | A greeting with a progress ring for your daily goal, four colour-coded cards (today's minutes, this week's hours, streak, active targets) that open the calendar or targets, today's bookings with tick boxes, and your targets with progress. |
+| **Calendar** | One month grid. Each day is coloured: **green** all done, **amber** partly done, **red** missed, **indigo** booked, **blue** studied. A bar under each day shows every target that is running, from the day you added it to its due date, with a flag on the due date. Tap a day to book, tick off, set a target, write a note and see the targets running that day. |
+| **Book a learning** | What, when, how long, which target, and an optional repeat (every day for a week, weekdays for 4 weeks, weekly for 8 weeks). Move to tomorrow, skip, edit or delete. |
+| **Targets** | What you want to learn and a finish date, with a forecast of whether you are on track. Each target has its own checklist and attachments, and its milestones. |
+| **Milestones** | Checkpoints inside a target. Each one has a **checklist** with a progress bar, plus **programs, files and notes** attached to it. A new milestone opens straight away so you can fill it in. |
+| **Checklists** | On every milestone, target and calendar day. Type a step and press Enter; tick it off; swipe to delete. |
+| **Attachments and logs** | Attach files (up to 8 MB each), write or paste a program, or link a note. Preview code with syntax colours, save a copy back out. Also available per calendar day for logs and data. Stored inside the encrypted database. |
+| **Day notes** | A free-text note per calendar day that saves as you type and also appears in the Notes tab. |
+| **Notes** | Markdown-style notes with autosave, favourites, archive, tags and instant search. |
+| **Study timer** | Start, pause, resume and stop. Sessions survive restarts. Add past sessions by hand. A distraction-free Focus mode with Pomodoro blocks. |
+| **Coding practice** | Log problems with platform, difficulty, result, time, approach and code, with a revision queue. |
+| **Flashcards** | Spaced repetition (SM-2) decks, fully offline. |
+| **Progress** | Hours per day, planned vs actual, streaks, and a weekly review. |
+| **Account** | Email and password, a one-time recovery key, a short lock-out after repeated wrong passwords, and per-account encrypted data. |
 
 ## Design
 
 **Typography** — [Manrope](https://fonts.google.com/specimen/Manrope) in weights 400, 500, 600 and 700.
 
-**Theme** — light by default, with dark and system themes available.
+**Colour** — indigo and royal blue, with soft shadows and rounded cards. KPI cards use a different hue each so they are easy to tell apart.
 
 | Token | Colour | Hex |
 |---|---|---|
-| Brand | ![](https://img.shields.io/badge/-%20%20%20%20-0E7490) | `#0E7490` |
-| Accent blue | ![](https://img.shields.io/badge/-%20%20%20%20-2563EB) | `#2563EB` |
-| Background | ![](https://img.shields.io/badge/-%20%20%20%20-F3F6FB) | `#F3F6FB` |
-| Ink | ![](https://img.shields.io/badge/-%20%20%20%20-0F172A) | `#0F172A` |
-| Muted | ![](https://img.shields.io/badge/-%20%20%20%20-64748B) | `#64748B` |
-| Success | ![](https://img.shields.io/badge/-%20%20%20%20-059669) | `#059669` |
-| Warning | ![](https://img.shields.io/badge/-%20%20%20%20-F97316) | `#F97316` |
-| Danger | ![](https://img.shields.io/badge/-%20%20%20%20-DC2626) | `#DC2626` |
+| Indigo (brand) | ![](https://img.shields.io/badge/-%20%20%20%20-4F46E5) | `#4F46E5` |
+| Royal blue | ![](https://img.shields.io/badge/-%20%20%20%20-4169E1) | `#4169E1` |
+| Background | ![](https://img.shields.io/badge/-%20%20%20%20-F4F6FF) | `#F4F6FF` |
+| Ink | ![](https://img.shields.io/badge/-%20%20%20%20-111A3E) | `#111A3E` |
+| Done | ![](https://img.shields.io/badge/-%20%20%20%20-059669) | `#059669` |
+| Partly done | ![](https://img.shields.io/badge/-%20%20%20%20-F59E0B) | `#F59E0B` |
+| Missed | ![](https://img.shields.io/badge/-%20%20%20%20-DC2626) | `#DC2626` |
 
-**Stat-card gradients** — each KPI card has its own hue, a soft double-circle highlight, a translucent icon tile and a pill footer.
+**Interaction** — numbers count up, cards lift on hover and press, sections slide in, and pages fade between tabs.
 
-| Indigo | Emerald | Red | Orange | Sky | Violet | Teal | Rose | Amber | Slate |
-|---|---|---|---|---|---|---|---|---|---|
-| `#6366F1→#4F46E5` | `#10B981→#059669` | `#EF4444→#DC2626` | `#F97316→#EA580C` | `#0284C7→#0E7490` | `#8B5CF6→#6D28D9` | `#14B8A6→#0D9488` | `#EC4899→#DB2777` | `#F59E0B→#D97706` | `#475569→#1E293B` |
+## Run and build
 
-**Logo & launcher icon** — an open book with a rising progress chart and a spark of insight, on a cyan-to-blue gradient.
+```bash
+flutter pub get
+flutter run -d windows          # or: flutter run -d <android device>
+flutter build windows --release # output: build/windows/x64/runner/Release/
+flutter test
+```
+
+Ship the whole `Release` folder, not just `lumora.exe`.
+
+## Regenerating the screenshots
+
+```bash
+flutter build windows --debug
+powershell -File tool/capture_screenshots.ps1   # builds a demo database and captures every page
+python tool/make_thumbnails.py                  # promo images in docs/thumbnails (needs Pillow)
+```
+
+The capture script briefly takes over the screen while it opens each page.
+
+## Project docs
+
+[SIMPLE_GUIDE.md](SIMPLE_GUIDE.md) (plain-language tour) · [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [RESPONSIVE_DESIGN.md](RESPONSIVE_DESIGN.md) · [TESTING.md](TESTING.md)
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).

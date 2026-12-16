@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/app_snack.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -97,18 +98,10 @@ Future<void> _snooze(BuildContext context, WidgetRef ref, Activity a) async {
     ..plannedEnd = oldEnd + day;
   await repo.saveActivity(a);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: const Text('Moved to tomorrow'),
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () {
-          a
-            ..plannedStart = oldStart
-            ..plannedEnd = oldEnd;
-          repo.saveActivity(a);
-        },
-      ),
-    ));
+  toast(context, 'Moved to tomorrow', info: true, actionLabel: 'Undo', onAction: () {
+    a
+      ..plannedStart = oldStart
+      ..plannedEnd = oldEnd;
+    repo.saveActivity(a);
+  });
 }

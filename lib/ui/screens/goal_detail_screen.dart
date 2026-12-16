@@ -43,6 +43,7 @@ class GoalDetailScreen extends ConsumerWidget {
             }
             final a = GoalAnalyzer.analyze(g, s);
             final repo = ref.read(repoProvider);
+            final total = GoalAnalyzer.totalMinutes(g, s, remaining: a.remainingMinutes);
             final milestones = s.milestones.where((m) => m.goalId == g.id).toList();
             final sessions = s.sessions.where((x) => x.goalId == g.id).take(8).toList();
             return PageBody(children: [
@@ -95,13 +96,15 @@ class GoalDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(g.manualProgress != null
                     ? 'Progress is set manually and is never overwritten automatically.'
-                    : 'Progress is calculated from completed milestones and topics — time spent alone is not counted as mastery.',
+                    : 'Progress is calculated from milestones (partly credited by their ticked steps) and topics — time spent alone is not counted as mastery.',
                     style: const TextStyle(color: Palette.muted, fontSize: 12)),
                 if (g.description.isNotEmpty) ...[const SizedBox(height: 12), Text(g.description)],
                 const SizedBox(height: 12),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   Pill('Level ${g.currentLevel} → ${g.targetLevel}', color: Theme.of(context).colorScheme.primary),
                   Pill(g.deadline == null ? 'No deadline' : 'Due ${fmtDate(g.deadline!)}', color: Palette.brandBlue),
+                  if (total != null) Pill('Est. total ${fmtMinutes(total)}', color: Palette.brandBlue, icon: Icons.timelapse_rounded),
+                  if (a.remainingMinutes != null) Pill('Est. remaining ${fmtMinutes(a.remainingMinutes!)}', color: Palette.warning, icon: Icons.hourglass_bottom_rounded),
                   Pill('${priorityLabels[g.priority]} priority', color: Palette.muted),
                   for (final t in g.tagList) Pill('#$t', color: Palette.muted),
                 ]),
@@ -148,6 +151,8 @@ class GoalDetailScreen extends ConsumerWidget {
                     _kv('Created', fmtDate(fromMs(g.createdAt))),
                     _kv('Started', fmtDate(g.startDate)),
                     _kv('Last updated', fmtDateTime(fromMs(g.updatedAt))),
+                    _kv('Estimated total', total == null ? 'Not enough data' : fmtMinutes(total)),
+                    _kv('Estimated remaining', a.status == DeadlineStatus.completed ? '0m' : a.remainingMinutes == null ? 'Not enough data' : fmtMinutes(a.remainingMinutes!)),
                     _kv('Time logged', fmtMinutes(a.loggedMinutes)),
                     _kv('Milestones', '${milestones.where((m) => m.done).length}/${milestones.length} done'),
                   ]),

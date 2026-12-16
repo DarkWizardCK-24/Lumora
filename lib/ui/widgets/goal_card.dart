@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/colors/app_colors.dart';
 import '../../core/colors/status_colors.dart';
-import '../../core/models/enums.dart';
 import '../../core/models/goal.dart';
 import '../../core/services/goal_analyzer.dart';
 import '../../core/services/snapshot.dart';
@@ -18,39 +17,53 @@ class GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = GoalAnalyzer.analyze(goal, s);
+    final accent = deadlineColor(a.status);
+    final total = GoalAnalyzer.totalMinutes(goal, s, remaining: a.remainingMinutes);
+    final left = a.status == DeadlineStatus.completed ? 0 : a.remainingMinutes;
     return Card(
+      elevation: 4,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg), side: BorderSide(color: accent.withValues(alpha: 0.18))),
       child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.lg),
         onTap: () => context.go('/goals/${goal.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                  child: Text(goal.title,
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(height: 4, color: accent),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                    child: Text(goal.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, height: 1.25))),
+                const SizedBox(width: 8),
+                Text('${(a.progress * 100).round()}%', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: accent)),
+              ]),
+              const SizedBox(height: 8),
+              ProgressBar(a.progress, color: accent, height: 6),
+              const SizedBox(height: 10),
+              Wrap(spacing: 5, runSpacing: 5, children: [
+                Pill(goal.status.label, color: statusColor(goal.status)),
+                Pill(a.status.label, color: deadlineColor(a.status)),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                const Icon(Icons.event_outlined, size: 13, color: Palette.muted),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                      [
+                        goal.deadline == null ? 'No deadline' : 'Due ${fmtDate(goal.deadline!)}',
+                        if (total != null) '${fmtMinutes(total)} total',
+                        if (left != null) '${fmtMinutes(left)} left',
+                        if (a.loggedMinutes > 0 && total == null) '${fmtMinutes(a.loggedMinutes)} logged',
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Palette.muted, fontSize: 11.5)),
+                ),
+              ]),
             ]),
-            const SizedBox(height: 10),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              Pill(goal.status.label, color: statusColor(goal.status)),
-              Pill(a.status.label, color: deadlineColor(a.status)),
-              Pill('${priorityLabels[goal.priority]} priority', color: Palette.muted),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: ProgressBar(a.progress, color: deadlineColor(a.status))),
-              const SizedBox(width: 10),
-              Text('${(a.progress * 100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
-            ]),
-            const SizedBox(height: 8),
-            Text(
-                [
-                  goal.deadline == null ? 'No deadline' : 'Due ${fmtDate(goal.deadline!)}',
-                  if (a.loggedMinutes > 0) '${fmtMinutes(a.loggedMinutes)} logged',
-                ].join(' · '),
-                style: const TextStyle(color: Palette.muted, fontSize: 12.5)),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }

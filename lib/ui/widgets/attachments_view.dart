@@ -109,6 +109,50 @@ class AttachmentsView extends ConsumerWidget {
     await repo.saveAttachment(Attachment(parentType: parentType, parentId: parentId, kind: 'note', name: name.isEmpty ? 'Untitled' : name, noteId: noteId));
   }
 
+  Future<void> _edit(BuildContext context, WidgetRef ref, Attachment a) async {
+    final repo = ref.read(repoProvider);
+    if (a.isNote) {
+      final n = (await repo.notes()).where((n) => n.id == a.noteId).firstOrNull;
+      if (n == null) {
+        if (context.mounted) toast(context, 'This note was deleted.', error: true);
+        return;
+      }
+      if (!context.mounted) return;
+      final v = await showForm(context,
+          title: 'Edit note',
+          fields: const [FText('title', 'Title', required: true), FText('body', 'Note text', multiline: true)],
+          initial: {'title': n.title, 'body': n.body});
+      if (v == null) return;
+      n
+        ..title = (v['title'] as String).trim()
+        ..body = (v['body'] as String?) ?? '';
+      await repo.saveNote(n);
+      a.name = n.title;
+      await repo.saveAttachment(a);
+      return;
+    }
+    final full = a.kind == 'code' ? await repo.attachment(a.id) : a;
+    if (full == null || !context.mounted) return;
+    final isCode = a.kind == 'code';
+    final v = await showForm(context,
+        title: isCode ? 'Edit program' : 'Rename file',
+        fields: [
+          const FText('name', 'File name', required: true),
+          if (isCode) const FText('code', 'Code', multiline: true, required: true),
+        ],
+        initial: {'name': a.name, if (isCode) 'code': full.text ?? ''});
+    if (v == null) return;
+    final name = (v['name'] as String).trim();
+    full.name = name;
+    full.language = _languageByExt[name.contains('.') ? name.split('.').last.toLowerCase() : ''] ?? full.language;
+    if (isCode) {
+      final bytes = _utf8(v['code'] as String);
+      full.data = bytes;
+      full.size = bytes.length;
+    }
+    await repo.saveAttachment(full);
+  }
+
   Future<void> _open(BuildContext context, WidgetRef ref, Attachment a) async {
     final repo = ref.read(repoProvider);
     final full = a.isNote ? a : await repo.attachment(a.id);
@@ -170,38 +214,102 @@ class AttachmentsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(attachmentsProvider((parentType, parentId))).value ?? const <Attachment>[];
     final repo = ref.read(repoProvider);
+    final groups = <(String, IconData, List<Attachment>)>[
+      ('Files', Icons.attach_file_rounded, [for (final a in list) if (!a.isNote && a.kind != 'code') a]),
+      ('Code', Icons.code_rounded, [for (final a in list) if (!a.isNote && a.kind == 'code') a]),
+      ('Notes', Icons.sticky_note_2_outlined, [for (final a in list) if (a.isNote) a]),
+    ];
+    Future<void> remove(Attachment a) async {
+      if (await confirm(context, 'Remove attachment?', '"${a.name}" will be removed from here.', action: 'Remove')) {
+        await repo.deleteAttachment(a.id);
+      }
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (list.isEmpty)
         const Padding(
-          padding: EdgeInsets.only(bottom: 8),
+          padding: EdgeInsets.only(bottom: 10),
           child: Text('Attach the programs you wrote, files, logs or notes.', style: TextStyle(color: Palette.muted)),
         ),
-      for (final a in list)
-        Card(
-          margin: const EdgeInsets.only(bottom: 6),
-          child: ListTile(
-            dense: true,
-            leading: Icon(_iconFor(a), color: Theme.of(context).colorScheme.primary),
-            title: Text(a.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(a.isNote ? 'Note' : [if (a.language.isNotEmpty) a.language, _fmtSize(a.size)].join(' · ')),
-            onTap: () => _open(context, ref, a),
-            trailing: IconButton(
-              tooltip: 'Remove',
-              icon: const Icon(Icons.delete_outline, size: 20),
-              onPressed: () async {
-                if (await confirm(context, 'Remove attachment?', '"${a.name}" will be removed from here.', action: 'Remove')) {
-                  await repo.deleteAttachment(a.id);
-                }
-              },
-            ),
+      for (final g in groups)
+        if (g.$3.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6, top: 2),
+            child: Row(children: [
+              Icon(g.$2, size: 15, color: Palette.muted),
+              const SizedBox(width: 6),
+              Text('${g.$1} · ${g.$3.length}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.muted, letterSpacing: .3)),
+            ]),
           ),
-        ),
+          LayoutBuilder(builder: (context, c) {
+            const gap = 8.0;
+            final cols = (c.maxWidth / 150).floor().clamp(1, 4);
+            final w = (c.maxWidth - gap * (cols - 1)) / cols;
+            return Wrap(spacing: gap, runSpacing: gap, children: [
+              for (final a in g.$3)
+                SizedBox(width: w, child: _AttachmentTile(a, onOpen: () => _open(context, ref, a), onEdit: () => _edit(context, ref, a), onRemove: () => remove(a))),
+            ]);
+          }),
+          const SizedBox(height: 12),
+        ],
       Wrap(spacing: 8, runSpacing: 8, children: [
         OutlinedButton.icon(onPressed: () => _attachFiles(context, ref), icon: const Icon(Icons.attach_file_rounded, size: 18), label: const Text('Attach file')),
         OutlinedButton.icon(onPressed: () => _writeCode(context, ref), icon: const Icon(Icons.code_rounded, size: 18), label: const Text('Add program')),
         OutlinedButton.icon(onPressed: () => _attachNote(context, ref), icon: const Icon(Icons.sticky_note_2_outlined, size: 18), label: const Text('Add note')),
       ]),
     ]);
+  }
+}
+
+/// Compact grid card for one file, program or note.
+class _AttachmentTile extends StatelessWidget {
+  const _AttachmentTile(this.a, {required this.onOpen, required this.onEdit, required this.onRemove});
+  final Attachment a;
+  final VoidCallback onOpen, onEdit, onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = a.isNote ? Palette.warning : a.kind == 'code' || _languageByExt.containsKey(a.extension) ? Palette.brand : Palette.brandBlue;
+    return Card(
+      elevation: 3,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm), side: BorderSide(color: color.withValues(alpha: 0.18))),
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+              child: Icon(_iconFor(a), size: 19, color: color),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                const SizedBox(height: 2),
+                Text(a.isNote ? 'Note' : [if (a.language.isNotEmpty) a.language, _fmtSize(a.size)].join(' · '),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Palette.muted, fontSize: 11)),
+              ]),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              padding: EdgeInsets.zero,
+              iconSize: 18,
+              icon: const Icon(Icons.more_vert_rounded, size: 18, color: Palette.muted),
+              onSelected: (v) => v == 'edit' ? onEdit() : onRemove(),
+              itemBuilder: (c) => [
+                PopupMenuItem(value: 'edit', child: Text(a.isNote ? 'Edit note' : a.kind == 'code' ? 'Edit program' : 'Rename')),
+                const PopupMenuItem(value: 'remove', child: Text('Remove')),
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

@@ -5,6 +5,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/repository.dart';
 import '../../core/services/snapshot.dart';
 import '../flows/activity_flow.dart';
+import '../flows/day_plan_flow.dart';
 import 'calendar_item.dart';
 import 'confirmation_dialog.dart';
 
@@ -28,15 +29,29 @@ class CalendarDayList extends ConsumerWidget {
             dense: true,
             visualDensity: VisualDensity.compact,
             contentPadding: const EdgeInsets.only(left: 8, right: 0),
-            leading: i.activity == null
-                ? Icon(i.icon, color: i.color)
-                : Checkbox(
-                    value: i.activity!.done,
+            leading: i.milestone != null
+                ? Checkbox(
+                    value: i.milestone!.done,
                     onChanged: (v) {
-                      i.activity!.status = v == true ? 'done' : 'planned';
-                      repo.saveActivity(i.activity!);
-                    }),
-            title: Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(decoration: i.activity?.done == true ? TextDecoration.lineThrough : null, fontWeight: FontWeight.w600)),
+                      i.milestone!.completedAt = v == true ? completionStamp(day, s.today) : null;
+                      repo.saveMilestone(i.milestone!);
+                    })
+                : i.activity == null
+                    ? Icon(i.icon, color: i.color)
+                    : i.activity!.status == 'skipped'
+                        ? const Icon(Icons.skip_next_rounded, color: Palette.muted)
+                        : Checkbox(
+                            value: i.activity!.done,
+                            onChanged: (v) {
+                              i.activity!.status = v == true ? 'done' : 'planned';
+                              repo.saveActivity(i.activity!);
+                            }),
+            title: Text(i.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    decoration: i.activity?.done == true || i.milestone?.done == true || i.activity?.status == 'skipped' ? TextDecoration.lineThrough : null,
+                    fontWeight: FontWeight.w600)),
             subtitle: i.sub.isEmpty ? null : Text(i.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: i.activity == null
                 ? null
@@ -52,7 +67,7 @@ class CalendarDayList extends ConsumerWidget {
                           a.plannedEnd += const Duration(days: 1).inMilliseconds;
                           await repo.saveActivity(a);
                         case 'skip':
-                          a.status = 'skipped';
+                          a.status = a.status == 'skipped' ? 'planned' : 'skipped';
                           await repo.saveActivity(a);
                         case 'delete':
                           if (await confirm(context, 'Delete activity?', 'Remove "${a.title}" from your plan?')) {
@@ -60,11 +75,11 @@ class CalendarDayList extends ConsumerWidget {
                           }
                       }
                     },
-                    itemBuilder: (c) => const [
-                      PopupMenuItem(value: 'edit', child: Text('Edit / reschedule')),
-                      PopupMenuItem(value: 'tomorrow', child: Text('Move to tomorrow')),
-                      PopupMenuItem(value: 'skip', child: Text('Skip')),
-                      PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    itemBuilder: (c) => [
+                      const PopupMenuItem(value: 'edit', child: Text('Edit / reschedule')),
+                      const PopupMenuItem(value: 'tomorrow', child: Text('Move to tomorrow')),
+                      PopupMenuItem(value: 'skip', child: Text(i.activity!.status == 'skipped' ? 'Restore' : 'Skip')),
+                      const PopupMenuItem(value: 'delete', child: Text('Delete')),
                     ],
                   ),
           ),

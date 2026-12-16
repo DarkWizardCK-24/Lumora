@@ -45,10 +45,22 @@ class PageHeader extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 5,
+                  height: 28,
+                  margin: const EdgeInsets.only(right: 10),
+                  decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: Grads.brand),
+                      borderRadius: BorderRadius.circular(4)),
+                ),
+                Flexible(child: Text(title, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4))),
+              ]),
               if (subtitle != null)
-                Text(subtitle!, style: t.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
+                Padding(
+                  padding: const EdgeInsets.only(left: 15, top: 2),
+                  child: Text(subtitle!, style: t.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
+                ),
             ]),
           ),
           if (actions.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: actions),

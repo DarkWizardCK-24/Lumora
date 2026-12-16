@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../models/enums.dart';
 import '../models/goal.dart';
+import '../models/milestone.dart';
 import 'snapshot.dart';
 import '../utils/date_format.dart';
 import '../utils/format.dart';
@@ -80,6 +81,25 @@ class GoalAnalyzer {
     return (1 + (avg - 1) * w).clamp(0.8, 1.6);
   }
 
+  /// Total effort for a goal. Your own estimate wins; otherwise it is added up
+  /// from every milestone and topic, then from logged time plus what is left.
+  static int? totalMinutes(Goal g, Snapshot s, {int? remaining}) {
+    if ((g.estimatedMinutes ?? 0) > 0) return g.estimatedMinutes;
+    final parts = s.milestones.where((m) => m.goalId == g.id).fold<int>(0, (a, m) => a + m.estimatedMinutes) +
+        s.topics.where((t) => t.goalId == g.id).fold<int>(0, (a, t) => a + t.estimatedMinutes);
+    if (parts > 0) return parts;
+    if (remaining != null) return s.goalMinutes(g.id) + remaining;
+    return null;
+  }
+
+  /// 1 when done; otherwise the share of its checklist steps ticked (never quite 1 until it is marked done).
+  static double milestoneProgress(Milestone m, Snapshot s) {
+    if (m.done) return 1;
+    final st = s.milestoneSteps[m.id];
+    if (st == null || st.$2 == 0) return 0;
+    return (st.$1 / st.$2).clamp(0.0, 0.99);
+  }
+
   static double progressOf(Goal g, Snapshot s) {
     if (g.status == GoalStatus.completed) return 1;
     if (g.manualProgress != null) return g.manualProgress! / 100; // never overridden
@@ -87,8 +107,8 @@ class GoalAnalyzer {
     final ts = s.topics.where((t) => t.goalId == g.id).toList();
     final total = ms.length + ts.length;
     if (total > 0) {
-      final done = ms.where((m) => m.done).length + ts.where((t) => t.status == 'done').length;
-      return done / total;
+      final done = ms.fold<double>(0, (a, m) => a + milestoneProgress(m, s)) + ts.where((t) => t.status == 'done').length;
+      return (done / total).clamp(0.0, 1.0);
     }
     return 0; // time alone is not evidence of mastery
   }

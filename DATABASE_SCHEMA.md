@@ -1,6 +1,6 @@
 # Database schema
 
-SQLite, schema version **1** (`lib/core/services/schema.dart`). `PRAGMA foreign_keys = ON` at open. Primary keys are UUID v4 text. Instants are UTC epoch **milliseconds**; calendar dates (deadlines, due dates) are `YYYY-MM-DD` text. Migrations are append-only and recorded in `schema_migrations`.
+SQLite, schema version **3** (`lib/core/services/schema.dart`). `PRAGMA foreign_keys = ON` at open. Primary keys are UUID v4 text. Instants are UTC epoch **milliseconds**; calendar dates (deadlines, due dates) are `YYYY-MM-DD` text. Migrations are append-only and recorded in `schema_migrations`.
 
 ## Learning data (synced)
 
@@ -17,6 +17,13 @@ SQLite, schema version **1** (`lib/core/services/schema.dart`). `PRAGMA foreign_
 | `notes` | title, body, subject/topic/goal/session/problem links, tags, favorite, archived | |
 
 All synced tables carry `created_at`, `updated_at` and an integer `version` incremented on every local write.
+
+## Checklists and attachments (local, migration 3)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `checklist_items` | parent_type (`milestone`/`goal`/`day`), parent_id, text, done, position | A day's parent_id is its `YYYY-MM-DD` date. Removed with their milestone or target. |
+| `attachments` | parent_type, parent_id, kind (`file`/`code`/`note`), name, language, size, note_id, data BLOB | File contents are stored in the encrypted database (8 MB limit per file). List queries skip `data`. |
 
 ## Supporting tables (local)
 

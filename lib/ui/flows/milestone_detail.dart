@@ -82,23 +82,54 @@ class _MilestoneDetail extends ConsumerWidget {
         ]),
         if (m.criteria.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _heading(context, 'Done when'),
-          Text(m.criteria),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: Palette.success.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(Radii.sm),
+                border: Border.all(color: Palette.success.withValues(alpha: 0.25))),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.flag_circle_outlined, size: 20, color: Palette.success),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Done when', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Palette.success)),
+                const SizedBox(height: 2),
+                Text(m.criteria),
+              ])),
+            ]),
+          ),
         ],
         if (m.description.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(m.description, style: const TextStyle(color: Palette.muted)),
         ],
-        const SizedBox(height: 20),
-        _heading(context, 'Checklist'),
-        ChecklistView(parentType: Parent.milestone, parentId: m.id, hint: 'Add a step, e.g. Finish loops exercises'),
-        const SizedBox(height: 20),
-        _heading(context, 'Programs, files and notes'),
-        AttachmentsView(parentType: Parent.milestone, parentId: m.id),
+        const SizedBox(height: 16),
+        _section(context, Icons.checklist_rounded, 'Checklist',
+            ChecklistView(parentType: Parent.milestone, parentId: m.id, hint: 'Add a step, e.g. Finish loops exercises')),
+        const SizedBox(height: 14),
+        _section(context, Icons.folder_open_rounded, 'Programs, files and notes', AttachmentsView(parentType: Parent.milestone, parentId: m.id)),
       ],
     );
   }
 
-  Widget _heading(BuildContext context, String t) =>
-      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)));
+  Widget _section(BuildContext context, IconData icon, String title, Widget child) => Card(
+        elevation: 3,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+                child: Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+              ),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 12),
+            child,
+          ]),
+        ),
+      );
 }

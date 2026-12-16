@@ -5,9 +5,9 @@ class Palette {
   static const brand = Color(0xFF4F46E5); // indigo
   static const brandBlue = Color(0xFF4169E1); // royal blue
   static const brandDeep = Color(0xFF3730A3); // deep indigo
-  static const bg = Color(0xFFF4F6FF);
+  static const bg = Color(0xFFF5F6FE);
   static const surface = Colors.white;
-  static const border = Color(0xFFE3E7F6);
+  static const border = Color(0xFFE8EBF8);
   static const ink = Color(0xFF111A3E);
   static const muted = Color(0xFF64709A);
   static const success = Color(0xFF059669);
@@ -39,7 +39,7 @@ class Gaps {
 }
 
 class Radii {
-  static const sm = 12.0, md = 16.0, lg = 20.0;
+  static const sm = 14.0, md = 18.0, lg = 24.0;
 }
 
 const subjectColors = <int>[

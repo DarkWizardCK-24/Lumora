@@ -32,9 +32,10 @@ class FDateTime extends FieldSpec {
 }
 
 class FChoice extends FieldSpec {
-  const FChoice(super.key, super.label, this.options, {this.allowNone = false});
+  const FChoice(super.key, super.label, this.options, {this.allowNone = false, this.noneLabel = 'None'});
   final Map<String, String> options;
   final bool allowNone;
+  final String noneLabel;
 }
 
 class FSwitch extends FieldSpec {
@@ -265,7 +266,7 @@ class _FormBodyState extends State<_FormBody> {
             isExpanded: true,
             decoration: InputDecoration(labelText: f.label),
             items: [
-              if (f.allowNone) const DropdownMenuItem<String?>(value: null, child: Text('None')),
+              if (f.allowNone) DropdownMenuItem<String?>(value: null, child: Text(f.noneLabel)),
               for (final e in f.options.entries)
                 DropdownMenuItem<String?>(
                     value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
