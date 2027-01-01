@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/colors/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -155,7 +156,16 @@ class AppShell extends StatelessWidget {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  children: [for (final n in navItems) _sideTile(context, n, loc, collapsed)],
+                  children: [
+                    for (final n in navItems) _sideTile(context, n, loc, collapsed),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(collapsed ? 0 : 14, 18, 0, 6),
+                      child: collapsed
+                          ? const Divider()
+                          : const Text('TOOLS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: Palette.muted)),
+                    ),
+                    for (final n in extraItems) _sideTile(context, n, loc, collapsed),
+                  ],
                 ),
               ),
             ]),
@@ -171,7 +181,18 @@ class AppShell extends StatelessWidget {
                 color: t.colorScheme.surface,
                 border: Border(bottom: BorderSide(color: t.dividerTheme.color ?? Palette.border)),
               ),
-              child: Text(_titleFor(loc), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              child: Row(children: [
+                Expanded(child: Text(_titleFor(loc), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(99)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.calendar_today_rounded, size: 14, color: t.colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Text(DateFormat('EEE, d MMM').format(DateTime.now()), style: TextStyle(color: t.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  ]),
+                ),
+              ]),
             ),
             Expanded(child: child),
           ]),
@@ -190,9 +211,15 @@ class AppShell extends StatelessWidget {
         message: n.label,
         waitDuration: const Duration(milliseconds: 400),
         child: Material(
-          color: selected ? t.colorScheme.primary : Colors.transparent,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(Radii.sm),
-          child: InkWell(
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: selected ? LinearGradient(colors: [t.colorScheme.primary, Color.lerp(t.colorScheme.primary, Palette.brandBlue, 0.6)!]) : null,
+              borderRadius: BorderRadius.circular(Radii.sm),
+              boxShadow: selected ? [BoxShadow(color: t.colorScheme.primary.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 5))] : null,
+            ),
+            child: InkWell(
             borderRadius: BorderRadius.circular(Radii.sm),
             onTap: () => context.go(n.path),
             child: Container(
@@ -215,6 +242,7 @@ class AppShell extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

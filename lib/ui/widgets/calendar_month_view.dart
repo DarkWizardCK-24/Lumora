@@ -28,7 +28,7 @@ class CalendarMonthView extends StatelessWidget {
                 child: Center(
                     child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(compact ? d[0] : d, style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w700))))),
+                        child: Text(compact ? d[0] : d.toUpperCase(), style: TextStyle(color: d == 'Sat' || d == 'Sun' ? Palette.danger.withValues(alpha: 0.7) : Palette.muted, fontWeight: FontWeight.w800, fontSize: compact ? 12 : 11, letterSpacing: .6))))),
         ]),
         for (var w = 0; w < weeks; w++)
           Row(children: [

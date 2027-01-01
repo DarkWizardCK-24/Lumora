@@ -86,7 +86,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 const SizedBox(width: 8),
                 IconButton.outlined(tooltip: 'Next month', onPressed: () => _goMonth(1), icon: const Icon(Icons.chevron_right)),
                 const SizedBox(width: 12),
-                Expanded(child: Text(DateFormat('MMMM yyyy').format(month), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+                Expanded(
+                    child: Text(DateFormat('MMMM yyyy').format(month),
+                        overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4))),
                 IconButton.outlined(
                     tooltip: 'Go to today',
                     onPressed: () => setState(() {

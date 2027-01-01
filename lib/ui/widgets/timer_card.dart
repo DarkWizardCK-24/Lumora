@@ -7,6 +7,7 @@ import '../../core/services/snapshot.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/utils/pickers.dart';
 import '../../core/utils/responsive.dart';
+import 'progress_ring.dart';
 
 String _clock(int seconds) {
   final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;
@@ -52,20 +53,34 @@ class TimerCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: running ? (paused ? Grads.amber : Grads.sky) : [t.colorScheme.surface, t.colorScheme.surface]),
+          gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: running ? (paused ? Grads.amber : Grads.deep) : [t.colorScheme.primary.withValues(alpha: 0.08), t.colorScheme.surface]),
         ),
         padding: EdgeInsets.all(compact ? 16 : 28),
         child: Column(children: [
           Text(running ? (paused ? 'PAUSED' : 'FOCUSING') : 'READY',
               style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w700, color: running ? Colors.white70 : Palette.muted)),
           const SizedBox(height: 8),
-          FittedBox(
-            child: Text(_clock(secs),
-                style: TextStyle(
-                    fontSize: compact ? 54 : 72,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: running ? Colors.white : t.colorScheme.onSurface)),
+          ProgressRing(
+            value: running ? (secs % 3600) / 3600 : 0,
+            size: compact ? 230 : 280,
+            stroke: compact ? 9 : 11,
+            color: running ? Colors.white : t.colorScheme.primary,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: FittedBox(
+                  child: Text(_clock(secs),
+                      style: TextStyle(
+                          fontSize: compact ? 44 : 54,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: running ? Colors.white : t.colorScheme.onSurface)),
+                ),
+              ),
+            ),
           ),
           if (running)
             Text(

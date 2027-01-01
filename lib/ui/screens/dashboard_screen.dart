@@ -11,6 +11,7 @@ import '../../core/services/snapshot.dart';
 import '../../core/services/streak_engine.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/responsive.dart';
+import '../widgets/dashboard_widgets.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/goal_progress_list.dart';
 import '../widgets/kpi_card.dart';
@@ -104,10 +105,14 @@ class _Today extends ConsumerWidget {
       summary: booked.isEmpty
           ? 'Nothing booked yet. Plan something small for today.'
           : '$doneCount of ${booked.length} learnings done today',
+      streak: streak,
+      next: _nextUp(booked),
       compact: compact,
     );
 
     final plan = TodayPlanCard(s);
+    final week = WeekActivityCard(s, dailyTarget: settings.dailyTargetMinutes);
+    final upcoming = UpcomingMilestonesCard(s);
     final targets = SectionCard(
       title: 'My targets',
       trailing: TextButton(onPressed: () => context.go('/goals'), child: const Text('See all')),
@@ -125,11 +130,11 @@ class _Today extends ConsumerWidget {
       FadeSlideIn(
         delay: const Duration(milliseconds: 220),
         child: compact
-            ? Column(children: [plan, gap, targets])
+            ? Column(children: [plan, gap, week, gap, upcoming, gap, targets])
             : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: plan),
+                Expanded(child: Column(children: [plan, gap, upcoming])),
                 const SizedBox(width: 16),
-                Expanded(child: targets),
+                Expanded(child: Column(children: [week, gap, targets])),
               ]),
       ),
       gap,
@@ -143,6 +148,13 @@ class _Today extends ConsumerWidget {
     ]);
   }
 
+  String? _nextUp(List activities) {
+    final pending = activities.where((a) => !a.done).toList()..sort((a, b) => a.plannedStart.compareTo(b.plannedStart));
+    if (pending.isEmpty) return null;
+    final a = pending.first;
+    return 'Next up: ${a.title} · ${DateFormat.jm().format(a.start)}';
+  }
+
   String _greeting(String name) {
     final h = s.now.hour;
     final g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -151,8 +163,10 @@ class _Today extends ConsumerWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.greeting, required this.date, required this.progress, required this.summary, required this.compact});
+  const _Hero({required this.greeting, required this.date, required this.progress, required this.summary, required this.compact, this.streak = 0, this.next});
   final String greeting, date, summary;
+  final int streak;
+  final String? next;
   final double progress;
   final bool compact;
 
@@ -160,13 +174,17 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (progress * 100).clamp(0, 999).round();
     return Container(
+      clipBehavior: Clip.antiAlias,
       padding: EdgeInsets.all(compact ? 18 : 26),
       decoration: BoxDecoration(
         gradient: const LinearGradient(colors: [Color(0xFF3730A3), Color(0xFF4F46E5), Color(0xFF4169E1)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [BoxShadow(color: Palette.brand.withValues(alpha: 0.30), blurRadius: 26, offset: const Offset(0, 12))],
       ),
-      child: Row(children: [
+      child: Stack(children: [
+        Positioned(right: -40, top: -50, child: _Orb(170, 0.10)),
+        Positioned(right: 70, bottom: -70, child: _Orb(130, 0.07)),
+        Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(greeting, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 21 : 27)),
@@ -174,6 +192,20 @@ class _Hero extends StatelessWidget {
             Text(date, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
             const SizedBox(height: 10),
             Text(summary, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            if (next != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(next!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5))),
+            if (streak > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.local_fire_department_rounded, size: 15, color: Color(0xFFFFC857)),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text('$streak day streak', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12))),
+                  ]),
+                ),
+              ),
             const SizedBox(height: 14),
             Wrap(spacing: 10, runSpacing: 10, children: [
               FilledButton.icon(
@@ -207,8 +239,17 @@ class _Hero extends StatelessWidget {
           ),
         ),
       ]),
+      ]),
     );
   }
+}
+
+class _Orb extends StatelessWidget {
+  const _Orb(this.size, this.alpha);
+  final double size, alpha;
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: size, height: size, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: alpha)));
 }
 
 /// Shown only on an empty account: two steps, no more.

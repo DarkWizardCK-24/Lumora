@@ -17,6 +17,7 @@ import '../widgets/charts/planned_actual_chart.dart';
 import '../widgets/charts/solved_trend_chart.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/page_layout.dart';
+import '../widgets/kpi_card.dart';
 import '../widgets/section_card.dart';
 
 class AnalyticsScreen extends ConsumerStatefulWidget {
@@ -126,6 +127,19 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   ),
                 ),
               ]),
+              const SizedBox(height: 16),
+              Builder(builder: (_) {
+                final totalMin = byDay.values.fold<int>(0, (a, b) => a + b);
+                final activeDays = byDay.values.where((m) => m > 0).length;
+                final avg = spanDays == 0 ? 0.0 : totalMin / spanDays;
+                final best = byDay.values.isEmpty ? 0 : byDay.values.reduce((a, b) => a > b ? a : b);
+                return AdaptiveGrid(minTile: 170, maxColumns: 4, minColumns: 2, spacing: 12, children: [
+                  KpiCard(label: 'Total time', value: totalMin / 60, decimals: 1, suffix: ' h', footer: '${sess.length} sessions', icon: Icons.schedule_rounded, colors: Grads.brand),
+                  KpiCard(label: 'Daily average', value: avg, decimals: 0, suffix: ' min', footer: 'over $spanDays days', icon: Icons.speed_rounded, colors: Grads.emerald),
+                  KpiCard(label: 'Active days', value: activeDays, footer: 'of $spanDays', icon: Icons.event_available_rounded, colors: Grads.violet),
+                  KpiCard(label: 'Best day', value: best, suffix: ' min', footer: 'your peak', icon: Icons.emoji_events_rounded, colors: Grads.orange),
+                ]);
+              }),
               const SizedBox(height: 16),
               AdaptiveGrid(minTile: 460, maxColumns: 2, children: [
                 SectionCard(title: 'Study hours per day', child: DailyHoursChart(byDay, start, spanDays)),
