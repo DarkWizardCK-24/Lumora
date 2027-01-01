@@ -23,6 +23,10 @@ import '../../core/utils/date_format.dart';
 import '../../core/utils/pickers.dart';
 import '../utils/app_snack.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/focus/ambient_sound_picker.dart';
+import '../widgets/focus/breathing.dart';
+import '../widgets/focus/minute_stepper.dart';
+import '../widgets/focus/reflection_dialog.dart';
 
 /// Full-screen, distraction-free Pomodoro timer with ambient sound and an end-of-session reflection.
 class FocusScreen extends ConsumerStatefulWidget {
@@ -90,7 +94,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       });
 
   Future<void> _finish(StudySession s) => _guard(() async {
-        final r = await showDialog<({int? rating, String line})>(context: context, builder: (c) => const _ReflectionDialog());
+        final r = await showDialog<({int? rating, String line})>(context: context, builder: (c) => const ReflectionDialog());
         if (r == null) return; // keep focusing
         final repo = ref.read(repoProvider);
         await repo.finishSession(s, notes: r.line, rating: r.rating);
@@ -243,11 +247,11 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       ]),
       const SizedBox(height: 10),
       Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 8, children: [
-        _Stepper(label: 'Focus', value: settings.focusWorkMin, min: 5, max: 180, step: 5, onChanged: (v) => n.update(settings.copyWith(focusWorkMin: v))),
-        _Stepper(label: 'Break', value: settings.focusBreakMin, min: 1, max: 60, step: 1, onChanged: (v) => n.update(settings.copyWith(focusBreakMin: v))),
+        MinuteStepper(label: 'Focus', value: settings.focusWorkMin, min: 5, max: 180, step: 5, onChanged: (v) => n.update(settings.copyWith(focusWorkMin: v))),
+        MinuteStepper(label: 'Break', value: settings.focusBreakMin, min: 1, max: 60, step: 1, onChanged: (v) => n.update(settings.copyWith(focusBreakMin: v))),
       ]),
       const SizedBox(height: 22),
-      _soundPicker(),
+      const AmbientSoundPicker(),
       const SizedBox(height: 26),
       FilledButton.icon(
         onPressed: _busy ? null : _start,
@@ -257,46 +261,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       ),
       const SizedBox(height: 10),
       const Text('Every 4th break is a long one.', style: TextStyle(color: Colors.white54, fontSize: 12)),
-    ]);
-  }
-
-  Widget _soundPicker() {
-    final settings = ref.watch(settingsProvider);
-    final n = ref.read(settingsProvider.notifier);
-    final player = ref.read(ambientPlayerProvider);
-    return Column(children: [
-      const Text('AMBIENT SOUND', style: TextStyle(color: Colors.white54, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-        for (final s in AmbientSound.values)
-          ChoiceChip(
-            avatar: Icon(s.icon, size: 18),
-            label: Text(s.label),
-            selected: settings.ambientSound == s.id,
-            onSelected: (_) {
-              n.update(settings.copyWith(ambientSound: s.id));
-              // Preview immediately so the user hears what they are picking.
-              player.play(s, settings.ambientVolume);
-            },
-          ),
-      ]),
-      if (settings.ambientSound != 'off')
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(children: [
-            const Icon(Icons.volume_down_rounded, color: Colors.white54),
-            Expanded(
-              child: Slider(
-                value: settings.ambientVolume,
-                onChanged: (v) {
-                  player.setVolume(v);
-                  n.update(settings.copyWith(ambientVolume: double.parse(v.toStringAsFixed(2))));
-                },
-              ),
-            ),
-            const Icon(Icons.volume_up_rounded, color: Colors.white54),
-          ]),
-        ),
     ]);
   }
 
@@ -315,7 +279,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Text('CYCLE ${p.cycle}', style: const TextStyle(color: Colors.white54, letterSpacing: 3, fontWeight: FontWeight.w700, fontSize: 12)),
       const SizedBox(height: 18),
-      _Breathing(
+      Breathing(
         enabled: p.onBreak,
         child: ProgressRing(
           value: p.progress(now),
@@ -364,7 +328,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             style: OutlinedButton.styleFrom(minimumSize: const Size(130, 52), foregroundColor: Colors.white)),
       ]),
       const SizedBox(height: 22),
-      _soundPicker(),
+      const AmbientSoundPicker(),
       const SizedBox(height: 8),
       const Text('Space pauses · Esc leaves (the session keeps running)', style: TextStyle(color: Colors.white38, fontSize: 12)),
     ]);
@@ -379,125 +343,4 @@ class _PauseIntent extends Intent {
 
 class _LeaveIntent extends Intent {
   const _LeaveIntent();
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.label, required this.value, required this.min, required this.max, required this.step, required this.onChanged});
-  final String label;
-  final int value, min, max, step;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(children: [
-      Text(label.toUpperCase(), style: const TextStyle(color: Colors.white54, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(tooltip: 'Less', onPressed: value <= min ? null : () => onChanged((value - step).clamp(min, max)), icon: const Icon(Icons.remove_circle_outline)),
-        ConstrainedBox(constraints: const BoxConstraints(minWidth: 52), child: Text('$value min', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white))),
-        IconButton(tooltip: 'More', onPressed: value >= max ? null : () => onChanged((value + step).clamp(min, max)), icon: const Icon(Icons.add_circle_outline)),
-      ]),
-    ]);
-  }
-}
-
-/// Gently scales its child in and out, like a breathing guide. Static when disabled.
-class _Breathing extends StatefulWidget {
-  const _Breathing({required this.enabled, required this.child});
-  final bool enabled;
-  final Widget child;
-  @override
-  State<_Breathing> createState() => _BreathingState();
-}
-
-class _BreathingState extends State<_Breathing> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.enabled) _c.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(covariant _Breathing old) {
-    super.didUpdateWidget(old);
-    if (widget.enabled && !_c.isAnimating) {
-      _c.repeat(reverse: true);
-    } else if (!widget.enabled && _c.isAnimating) {
-      _c.animateTo(0, duration: const Duration(milliseconds: 300));
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-      animation: _c,
-      builder: (context, child) => Transform.scale(scale: 1 + 0.04 * Curves.easeInOut.transform(_c.value), child: child),
-      child: widget.child);
-}
-
-/// "How focused were you?" plus a one-line takeaway.
-class _ReflectionDialog extends StatefulWidget {
-  const _ReflectionDialog();
-  @override
-  State<_ReflectionDialog> createState() => _ReflectionDialogState();
-}
-
-class _ReflectionDialogState extends State<_ReflectionDialog> {
-  int? _rating;
-  final _line = TextEditingController();
-
-  static const _labels = {1: 'Distracted', 2: 'Scattered', 3: 'Okay', 4: 'Focused', 5: 'Deep focus'};
-
-  @override
-  void dispose() {
-    _line.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Session reflection'),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('How focused were you?', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (var i = 1; i <= 5; i++)
-              IconButton(
-                tooltip: '$i – ${_labels[i]}',
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _rating = i);
-                },
-                icon: AnimatedScale(
-                  scale: _rating == i ? 1.25 : 1,
-                  duration: const Duration(milliseconds: 150),
-                  child: Icon(_rating != null && i <= _rating! ? Icons.star_rounded : Icons.star_outline_rounded,
-                      size: 34, color: _rating != null && i <= _rating! ? Palette.warning : Palette.muted),
-                ),
-              ),
-          ]),
-          Center(child: Text(_rating == null ? 'Tap a star' : _labels[_rating]!, style: const TextStyle(color: Palette.muted))),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _line,
-            maxLength: 140,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'One thing you learned'),
-          ),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Keep focusing')),
-        FilledButton(onPressed: () => Navigator.pop(context, (rating: _rating, line: _line.text.trim())), child: const Text('Save session')),
-      ],
-    );
-  }
 }

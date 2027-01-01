@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/colors/app_colors.dart';
 
@@ -88,4 +89,10 @@ class ErrorView extends StatelessWidget {
     title: 'Something went wrong',
     message: error.toString(),
   );
+}
+
+/// Shows the shared loading and error views while [data] is not ready.
+extension AsyncValueView<T> on AsyncValue<T> {
+  Widget view(Widget Function(T value) data) =>
+      when(loading: () => const LoadingView(), error: (e, _) => ErrorView(e), data: data);
 }

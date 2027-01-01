@@ -106,93 +106,89 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
   Widget build(BuildContext context) {
     final snapAsync = ref.watch(snapshotProvider);
     final active = ref.watch(activeSessionProvider).value;
-    return snapAsync.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(e),
-      data: (snap) {
-        final repo = ref.read(repoProvider);
-        final history = snap.sessions.take(40).toList();
-        final recovered = active != null && active.session.startedAt < _appLaunchMs;
-        return NewActionScope(
-          onNew: () => _addPast(snap),
-          child: PageBody(maxWidth: 1100, children: [
-            PageHeader(title: 'Study', subtitle: 'Start the timer when you study — it keeps running even if you close the app', actions: [
-              OutlinedButton.icon(onPressed: () => context.go('/focus'), icon: const Icon(Icons.self_improvement_rounded), label: const Text('Focus mode')),
-              OutlinedButton.icon(onPressed: () => _addPast(snap), icon: const Icon(Icons.history), label: const Text('Add past session')),
-            ]),
-            if (recovered && active.session.status == SessionStatus.running)
-              Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Palette.warning.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md), border: Border.all(color: Palette.warning.withValues(alpha: 0.4))),
-                child: const Row(children: [
-                  Icon(Icons.restore, color: Palette.warning),
-                  SizedBox(width: 10),
-                  Expanded(child: Text('Session recovered after restart. Time kept running; finish it, pause it, or discard it below.')),
-                ]),
-              ),
-            TimerCard(
-              active: active,
-              snap: snap,
-              busy: _busy,
-              subjectId: subjectId,
-              topicId: topicId,
-              goalId: goalId,
-              type: type,
-              onChange: (sub, top, goal, t) => setState(() {
-                subjectId = sub;
-                topicId = top;
-                goalId = goal;
-                type = t;
-              }),
-              onStart: () => _guard(() => repo.startSession(subjectId: subjectId, topicId: topicId, goalId: goalId, type: type)),
-              onPause: () => _guard(() => repo.pauseSession(active!.session)),
-              onResume: () => _guard(() => repo.resumeSession(active!.session)),
-              onStop: () => _guard(() => _finish(active!.session)),
-              onCancel: () => _guard(() async {
-                if (await confirm(context, 'Discard this session?', 'The time tracked so far will not be saved.', action: 'Discard')) {
-                  await repo.discardSession(active!.session);
-                }
-              }),
-            ),
-            const SizedBox(height: 20),
-            SectionCard(
-              title: 'History',
-              child: history.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('Completed sessions appear here.', style: TextStyle(color: Palette.muted)))
-                  : Column(children: [
-                      for (final x in history)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                              backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1), child: Icon(Icons.timer_outlined, color: Theme.of(context).colorScheme.primary)),
-                          title: Text([
-                            fmtMinutes(x.activeSeconds / 60),
-                            x.type.label,
-                            if (subjectNameOf(snap, x.subjectId) != null) subjectNameOf(snap, x.subjectId)!,
-                          ].join(' · ')),
-                          subtitle: Text(
-                              '${fmtDateTime(fromMs(x.startedAt))}${goalTitleOf(snap, x.goalId) != null ? ' · ${goalTitleOf(snap, x.goalId)}' : ''}'
-                              '${x.notes.isNotEmpty ? '\n${x.notes}' : ''}',
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis),
-                          trailing: IconButton(
-                            tooltip: 'Delete session',
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () async {
-                              if (await confirm(context, 'Delete session?', 'This removes ${fmtMinutes(x.activeSeconds / 60)} from your totals and streaks.')) {
-                                await repo.deleteSession(x.id);
-                              }
-                            },
-                          ),
-                        ),
-                    ]),
-            ),
+    return snapAsync.view((snap) {
+      final repo = ref.read(repoProvider);
+      final history = snap.sessions.take(40).toList();
+      final recovered = active != null && active.session.startedAt < _appLaunchMs;
+      return NewActionScope(
+        onNew: () => _addPast(snap),
+        child: PageBody(maxWidth: 1100, children: [
+          PageHeader(title: 'Study', subtitle: 'Start the timer when you study — it keeps running even if you close the app', actions: [
+            OutlinedButton.icon(onPressed: () => context.go('/focus'), icon: const Icon(Icons.self_improvement_rounded), label: const Text('Focus mode')),
+            OutlinedButton.icon(onPressed: () => _addPast(snap), icon: const Icon(Icons.history), label: const Text('Add past session')),
           ]),
-        );
-      },
-    );
+          if (recovered && active.session.status == SessionStatus.running)
+            Container(
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: Palette.warning.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md), border: Border.all(color: Palette.warning.withValues(alpha: 0.4))),
+              child: const Row(children: [
+                Icon(Icons.restore, color: Palette.warning),
+                SizedBox(width: 10),
+                Expanded(child: Text('Session recovered after restart. Time kept running; finish it, pause it, or discard it below.')),
+              ]),
+            ),
+          TimerCard(
+            active: active,
+            snap: snap,
+            busy: _busy,
+            subjectId: subjectId,
+            topicId: topicId,
+            goalId: goalId,
+            type: type,
+            onChange: (sub, top, goal, t) => setState(() {
+              subjectId = sub;
+              topicId = top;
+              goalId = goal;
+              type = t;
+            }),
+            onStart: () => _guard(() => repo.startSession(subjectId: subjectId, topicId: topicId, goalId: goalId, type: type)),
+            onPause: () => _guard(() => repo.pauseSession(active!.session)),
+            onResume: () => _guard(() => repo.resumeSession(active!.session)),
+            onStop: () => _guard(() => _finish(active!.session)),
+            onCancel: () => _guard(() async {
+              if (await confirm(context, 'Discard this session?', 'The time tracked so far will not be saved.', action: 'Discard')) {
+                await repo.discardSession(active!.session);
+              }
+            }),
+          ),
+          const SizedBox(height: 20),
+          SectionCard(
+            title: 'History',
+            child: history.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text('Completed sessions appear here.', style: TextStyle(color: Palette.muted)))
+                : Column(children: [
+                    for (final x in history)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1), child: Icon(Icons.timer_outlined, color: Theme.of(context).colorScheme.primary)),
+                        title: Text([
+                          fmtMinutes(x.activeSeconds / 60),
+                          x.type.label,
+                          if (subjectNameOf(snap, x.subjectId) != null) subjectNameOf(snap, x.subjectId)!,
+                        ].join(' · ')),
+                        subtitle: Text(
+                            '${fmtDateTime(fromMs(x.startedAt))}${goalTitleOf(snap, x.goalId) != null ? ' · ${goalTitleOf(snap, x.goalId)}' : ''}'
+                            '${x.notes.isNotEmpty ? '\n${x.notes}' : ''}',
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis),
+                        trailing: IconButton(
+                          tooltip: 'Delete session',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            if (await confirm(context, 'Delete session?', 'This removes ${fmtMinutes(x.activeSeconds / 60)} from your totals and streaks.')) {
+                              await repo.deleteSession(x.id);
+                            }
+                          },
+                        ),
+                      ),
+                  ]),
+          ),
+        ]),
+      );
+    });
   }
 }

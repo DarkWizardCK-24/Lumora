@@ -29,46 +29,42 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ref.watch(snapshotProvider).when(
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(e),
-          data: (s) {
-            if (s.sessions.isEmpty && s.problems.isEmpty && s.cardReviews.isEmpty) {
-              return const EmptyState(
-                  icon: Icons.lightbulb_outline_rounded,
-                  title: 'Insights appear as you study',
-                  message: 'Log a few sessions and Lumora will show your best study hour, your sharpest subjects and a yearly recap.');
-            }
-            final use24h = ref.watch(settingsProvider.select((x) => x.use24h));
-            final hours = InsightsEngine.hours(s);
-            final burnout = InsightsEngine.burnout(s);
-            final years = ({
-              for (final x in s.sessions) fromMs(x.startedAt).year,
-              for (final p in s.problems) fromMs(p.attemptedAt).year,
-              for (final r in s.cardReviews) fromMs(r.reviewedAt).year,
-              s.today.year,
-            }.toList()
-              ..sort((a, b) => b.compareTo(a)));
-            final year = _year ?? years.first;
-            final review = InsightsEngine.yearInReview(s, year);
-            return PageBody(maxWidth: 1200, children: [
-              const PageHeader(title: 'Study Insights', subtitle: 'What your own data says about how you learn'),
-              _BurnoutCard(burnout),
-              const SizedBox(height: 16),
-              AdaptiveGrid(minTile: 520, maxColumns: 2, spacing: 16, children: [
-                _HoursCard(hours, use24h),
-              ]),
-              const SizedBox(height: 16),
-              _YearCard(
-                review: review,
-                years: years,
-                onYear: (y) => setState(() => _year = y),
-                use24h: use24h,
-                s: s,
-              ),
-            ]);
-          },
-        );
+    return ref.watch(snapshotProvider).view((s) {
+      if (s.sessions.isEmpty && s.problems.isEmpty && s.cardReviews.isEmpty) {
+        return const EmptyState(
+            icon: Icons.lightbulb_outline_rounded,
+            title: 'Insights appear as you study',
+            message: 'Log a few sessions and Lumora will show your best study hour, your sharpest subjects and a yearly recap.');
+      }
+      final use24h = ref.watch(settingsProvider.select((x) => x.use24h));
+      final hours = InsightsEngine.hours(s);
+      final burnout = InsightsEngine.burnout(s);
+      final years = ({
+        for (final x in s.sessions) fromMs(x.startedAt).year,
+        for (final p in s.problems) fromMs(p.attemptedAt).year,
+        for (final r in s.cardReviews) fromMs(r.reviewedAt).year,
+        s.today.year,
+      }.toList()
+        ..sort((a, b) => b.compareTo(a)));
+      final year = _year ?? years.first;
+      final review = InsightsEngine.yearInReview(s, year);
+      return PageBody(maxWidth: 1200, children: [
+        const PageHeader(title: 'Study Insights', subtitle: 'What your own data says about how you learn'),
+        _BurnoutCard(burnout),
+        const SizedBox(height: 16),
+        AdaptiveGrid(minTile: 520, maxColumns: 2, spacing: 16, children: [
+          _HoursCard(hours, use24h),
+        ]),
+        const SizedBox(height: 16),
+        _YearCard(
+          review: review,
+          years: years,
+          onYear: (y) => setState(() => _year = y),
+          use24h: use24h,
+          s: s,
+        ),
+      ]);
+    });
   }
 }
 

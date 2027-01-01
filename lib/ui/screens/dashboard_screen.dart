@@ -26,11 +26,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(snapshotProvider).when(
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(e),
-          data: (s) => _Today(s),
-        );
+    return ref.watch(snapshotProvider).view((s) => _Today(s));
   }
 }
 

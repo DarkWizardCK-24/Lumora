@@ -67,119 +67,115 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final wide = !Responsive.isCompact(context);
     return NewActionScope(
       onNew: _new,
-      child: notes.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => ErrorView(e),
-        data: (all) {
-          final live = all.where((n) => !n.archived).toList();
-          final favCount = live.where((n) => n.favorite).length;
-          final archCount = all.length - live.length;
-          var list = switch (filter) {
-            _Filter.all => live,
-            _Filter.favorites => live.where((n) => n.favorite).toList(),
-            _Filter.archived => all.where((n) => n.archived).toList(),
-          };
-          list = [...list]..sort((a, b) => a.favorite == b.favorite ? b.updatedAt.compareTo(a.updatedAt) : (a.favorite ? -1 : 1));
-          Widget chip(String label, IconData icon, _Filter f, int count) {
-            final sel = filter == f;
-            final c = Theme.of(context).colorScheme.primary;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                showCheckmark: false,
-                selected: sel,
-                avatar: Icon(icon, size: 16, color: sel ? c : Palette.muted),
-                label: Text('$label · $count'),
-                selectedColor: c.withValues(alpha: 0.14),
-                onSelected: (_) => setState(() => filter = f),
-              ),
-            );
-          }
+      child: notes.view((all) {
+        final live = all.where((n) => !n.archived).toList();
+        final favCount = live.where((n) => n.favorite).length;
+        final archCount = all.length - live.length;
+        var list = switch (filter) {
+          _Filter.all => live,
+          _Filter.favorites => live.where((n) => n.favorite).toList(),
+          _Filter.archived => all.where((n) => n.archived).toList(),
+        };
+        list = [...list]..sort((a, b) => a.favorite == b.favorite ? b.updatedAt.compareTo(a.updatedAt) : (a.favorite ? -1 : 1));
+        Widget chip(String label, IconData icon, _Filter f, int count) {
+          final sel = filter == f;
+          final c = Theme.of(context).colorScheme.primary;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              showCheckmark: false,
+              selected: sel,
+              avatar: Icon(icon, size: 16, color: sel ? c : Palette.muted),
+              label: Text('$label · $count'),
+              selectedColor: c.withValues(alpha: 0.14),
+              onSelected: (_) => setState(() => filter = f),
+            ),
+          );
+        }
 
-          final header = Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 16, wide ? 12 : 16, 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(gradient: const LinearGradient(colors: Grads.brand), borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.edit_note_rounded, color: Colors.white, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Notes', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
-                    Text('${live.length} note${live.length == 1 ? '' : 's'}', style: const TextStyle(color: Palette.muted, fontSize: 12.5)),
-                  ]),
-                ),
-                IconButton.filled(tooltip: 'New note', onPressed: _new, icon: const Icon(Icons.add_rounded)),
-              ]),
-              const SizedBox(height: 14),
-              TextField(
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    hintText: 'Search titles, text and tags',
-                    suffixIcon: query.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(() {
-                      query = '';
-                      _search.clear();
-                    })),
-                  ),
-                  controller: _search,
-                  onChanged: (v) => setState(() => query = v)),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: [
-                  chip('All', Icons.notes_rounded, _Filter.all, live.length),
-                  chip('Favorites', Icons.star_rounded, _Filter.favorites, favCount),
-                  chip('Archived', Icons.inventory_2_outlined, _Filter.archived, archCount),
+        final header = Padding(
+          padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 16, wide ? 12 : 16, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: Grads.brand), borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.edit_note_rounded, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Notes', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                  Text('${live.length} note${live.length == 1 ? '' : 's'}', style: const TextStyle(color: Palette.muted, fontSize: 12.5)),
                 ]),
               ),
+              IconButton.filled(tooltip: 'New note', onPressed: _new, icon: const Icon(Icons.add_rounded)),
             ]),
-        );
-          final listPane = CustomScrollView(slivers: [
-            SliverToBoxAdapter(child: header),
-            if (list.isEmpty)
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 340,
-                  child: EmptyState(
-                    icon: Icons.sticky_note_2_outlined,
-                    title: all.isEmpty ? 'Your notebook is empty' : 'No notes found',
-                    message: all.isEmpty ? 'Capture what you learn. Notes save automatically as you type.' : 'Try a different search or filter.',
-                    action: all.isEmpty ? FilledButton.icon(onPressed: _new, icon: const Icon(Icons.add_rounded), label: const Text('Write your first note')) : null),
+            const SizedBox(height: 14),
+            TextField(
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: 'Search titles, text and tags',
+                  suffixIcon: query.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(() {
+                    query = '';
+                    _search.clear();
+                  })),
                 ),
-              )
-            else
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 6, wide ? 12 : 16, 96),
-                sliver: SliverList.separated(
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (c, i) {
-                    final n = list[i];
-                    return _NoteCard(n, selected: wide && editing?.id == n.id, onTap: () => wide ? setState(() => editing = n) : _openFull(n));
-                  },
-                ),
+                controller: _search,
+                onChanged: (v) => setState(() => query = v)),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                chip('All', Icons.notes_rounded, _Filter.all, live.length),
+                chip('Favorites', Icons.star_rounded, _Filter.favorites, favCount),
+                chip('Archived', Icons.inventory_2_outlined, _Filter.archived, archCount),
+              ]),
+            ),
+          ]),
+      );
+        final listPane = CustomScrollView(slivers: [
+          SliverToBoxAdapter(child: header),
+          if (list.isEmpty)
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 340,
+                child: EmptyState(
+                  icon: Icons.sticky_note_2_outlined,
+                  title: all.isEmpty ? 'Your notebook is empty' : 'No notes found',
+                  message: all.isEmpty ? 'Capture what you learn. Notes save automatically as you type.' : 'Try a different search or filter.',
+                  action: all.isEmpty ? FilledButton.icon(onPressed: _new, icon: const Icon(Icons.add_rounded), label: const Text('Write your first note')) : null),
               ),
-          ]);
-          if (!wide) return listPane;
-          return Row(children: [
-            SizedBox(width: 410, child: listPane),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 16, 20, 16),
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: editing == null
-                      ? const EmptyState(icon: Icons.auto_stories_outlined, title: 'Select or create a note', message: 'Your notes live on this device and are searchable instantly.')
-                      : NoteEditor(key: ValueKey(editing!.id), note: editing!, onClose: () => setState(() => editing = null)),
-                ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 6, wide ? 12 : 16, 96),
+              sliver: SliverList.separated(
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (c, i) {
+                  final n = list[i];
+                  return _NoteCard(n, selected: wide && editing?.id == n.id, onTap: () => wide ? setState(() => editing = n) : _openFull(n));
+                },
               ),
             ),
-          ]);
-        },
-      ),
+        ]);
+        if (!wide) return listPane;
+        return Row(children: [
+          SizedBox(width: 410, child: listPane),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 16, 20, 16),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: editing == null
+                    ? const EmptyState(icon: Icons.auto_stories_outlined, title: 'Select or create a note', message: 'Your notes live on this device and are searchable instantly.')
+                    : NoteEditor(key: ValueKey(editing!.id), note: editing!, onClose: () => setState(() => editing = null)),
+              ),
+            ),
+          ),
+        ]);
+      }),
     );
   }
 }

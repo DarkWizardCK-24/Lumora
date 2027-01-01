@@ -12,41 +12,37 @@ class MilestonesScreen extends ConsumerWidget {
   const MilestonesScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(snapshotProvider).when(
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(e),
-          data: (s) {
-            final open = s.milestones.where((m) => !m.done).toList();
-            final done = s.milestones.where((m) => m.done).toList();
-            return NewActionScope(
-              onNew: () => editMilestone(context, ref, s),
-              child: PageBody(children: [
-                PageHeader(title: 'Milestones', subtitle: '${open.length} open · ${done.length} completed', actions: [
-                  FilledButton.icon(
-                      onPressed: () => editMilestone(context, ref, s),
-                      icon: const Icon(Icons.add),
-                      label: const Text('New milestone')),
-                ]),
-                if (s.milestones.isEmpty)
-                  const SizedBox(
-                      height: 260,
-                      child: EmptyState(
-                          icon: Icons.emoji_events_outlined,
-                          title: 'No milestones yet',
-                          message: 'Milestones turn a big goal into checkpoints you can finish.'))
-                else ...[
-                  SectionCard(
-                      title: 'Open',
-                      child: open.isEmpty
-                          ? const Text('Everything is complete.')
-                          : Column(children: [for (final m in open) MilestoneTile(m, s, showGoal: true)])),
-                  const SizedBox(height: 16),
-                  if (done.isNotEmpty)
-                    SectionCard(title: 'Completed', child: Column(children: [for (final m in done) MilestoneTile(m, s, showGoal: true)])),
-                ],
-              ]),
-            );
-          },
-        );
+    return ref.watch(snapshotProvider).view((s) {
+      final open = s.milestones.where((m) => !m.done).toList();
+      final done = s.milestones.where((m) => m.done).toList();
+      return NewActionScope(
+        onNew: () => editMilestone(context, ref, s),
+        child: PageBody(children: [
+          PageHeader(title: 'Milestones', subtitle: '${open.length} open · ${done.length} completed', actions: [
+            FilledButton.icon(
+                onPressed: () => editMilestone(context, ref, s),
+                icon: const Icon(Icons.add),
+                label: const Text('New milestone')),
+          ]),
+          if (s.milestones.isEmpty)
+            const SizedBox(
+                height: 260,
+                child: EmptyState(
+                    icon: Icons.emoji_events_outlined,
+                    title: 'No milestones yet',
+                    message: 'Milestones turn a big goal into checkpoints you can finish.'))
+          else ...[
+            SectionCard(
+                title: 'Open',
+                child: open.isEmpty
+                    ? const Text('Everything is complete.')
+                    : Column(children: [for (final m in open) MilestoneTile(m, s, showGoal: true)])),
+            const SizedBox(height: 16),
+            if (done.isNotEmpty)
+              SectionCard(title: 'Completed', child: Column(children: [for (final m in done) MilestoneTile(m, s, showGoal: true)])),
+          ],
+        ]),
+      );
+    });
   }
 }

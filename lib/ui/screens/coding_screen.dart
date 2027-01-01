@@ -44,88 +44,84 @@ class _CodingScreenState extends ConsumerState<CodingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ref.watch(snapshotProvider).when(
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(e),
-          data: (s) {
-            var list = s.problems.toList();
-            if (query.isNotEmpty) {
-              final q = query.toLowerCase();
-              list = list
-                  .where((p) =>
-                      p.title.toLowerCase().contains(q) ||
-                      p.platform.toLowerCase().contains(q) ||
-                      p.pattern.toLowerCase().contains(q) ||
-                      p.language.toLowerCase().contains(q))
-                  .toList();
-            }
-            if (result != null) list = list.where((p) => p.result == result).toList();
-            if (difficulty != null) list = list.where((p) => p.difficulty == difficulty).toList();
-            if (pattern != null) list = list.where((p) => p.pattern == pattern).toList();
-            final queue = s.problems.where((p) => _needsRevisit(p, s.today)).toList()
-              ..sort((a, b) => (a.nextReview ?? DateTime(2100)).compareTo(b.nextReview ?? DateTime(2100)));
-            if (revisionOnly) list = list.where((p) => _needsRevisit(p, s.today)).toList();
-            final compact = Responsive.isCompact(context);
-            final patternCounts = <String, (int, int)>{};
-            for (final p in s.problems.where((p) => p.pattern.isNotEmpty)) {
-              final c = patternCounts[p.pattern] ?? (0, 0);
-              patternCounts[p.pattern] = (c.$1 + 1, c.$2 + (p.result == ProblemResult.solved ? 1 : 0));
-            }
-            final vaultCount = s.problems.where((p) => p.snippet.isNotEmpty).length;
-            return NewActionScope(
-              onNew: () => editProblem(context, ref, s),
-              child: PageBody(children: [
-                PageHeader(title: 'Coding Practice', subtitle: 'Works offline — no external API needed', actions: [
-                  FilledButton.icon(onPressed: () => editProblem(context, ref, s), icon: const Icon(Icons.add), label: const Text('Log problem')),
-                ]),
-                if (queue.isNotEmpty) ...[_ResurfaceCard(queue, s.today), const SizedBox(height: 16)],
-                if (s.problems.isNotEmpty)
-                  AdaptiveGrid(minTile: 420, maxColumns: 2, children: [
-                    SectionCard(title: 'Difficulty distribution', child: DifficultyBarChart(s.problems)),
-                  ]),
-                if (patternCounts.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  SectionCard(
-                    title: 'Patterns',
-                    trailing: pattern == null ? null : TextButton(onPressed: () => setState(() => pattern = null), child: const Text('Clear filter')),
-                    child: Wrap(spacing: 8, runSpacing: 8, children: [
-                      for (final e in (patternCounts.entries.toList()..sort((a, b) => b.value.$1.compareTo(a.value.$1))))
-                        FilterChip(
-                          label: Text('${e.key} · ${e.value.$2}/${e.value.$1}'),
-                          selected: pattern == e.key,
-                          onSelected: (v) => setState(() => pattern = v ? e.key : null),
-                        ),
-                    ]),
+    return ref.watch(snapshotProvider).view((s) {
+      var list = s.problems.toList();
+      if (query.isNotEmpty) {
+        final q = query.toLowerCase();
+        list = list
+            .where((p) =>
+                p.title.toLowerCase().contains(q) ||
+                p.platform.toLowerCase().contains(q) ||
+                p.pattern.toLowerCase().contains(q) ||
+                p.language.toLowerCase().contains(q))
+            .toList();
+      }
+      if (result != null) list = list.where((p) => p.result == result).toList();
+      if (difficulty != null) list = list.where((p) => p.difficulty == difficulty).toList();
+      if (pattern != null) list = list.where((p) => p.pattern == pattern).toList();
+      final queue = s.problems.where((p) => _needsRevisit(p, s.today)).toList()
+        ..sort((a, b) => (a.nextReview ?? DateTime(2100)).compareTo(b.nextReview ?? DateTime(2100)));
+      if (revisionOnly) list = list.where((p) => _needsRevisit(p, s.today)).toList();
+      final compact = Responsive.isCompact(context);
+      final patternCounts = <String, (int, int)>{};
+      for (final p in s.problems.where((p) => p.pattern.isNotEmpty)) {
+        final c = patternCounts[p.pattern] ?? (0, 0);
+        patternCounts[p.pattern] = (c.$1 + 1, c.$2 + (p.result == ProblemResult.solved ? 1 : 0));
+      }
+      final vaultCount = s.problems.where((p) => p.snippet.isNotEmpty).length;
+      return NewActionScope(
+        onNew: () => editProblem(context, ref, s),
+        child: PageBody(children: [
+          PageHeader(title: 'Coding Practice', subtitle: 'Works offline — no external API needed', actions: [
+            FilledButton.icon(onPressed: () => editProblem(context, ref, s), icon: const Icon(Icons.add), label: const Text('Log problem')),
+          ]),
+          if (queue.isNotEmpty) ...[_ResurfaceCard(queue, s.today), const SizedBox(height: 16)],
+          if (s.problems.isNotEmpty)
+            AdaptiveGrid(minTile: 420, maxColumns: 2, children: [
+              SectionCard(title: 'Difficulty distribution', child: DifficultyBarChart(s.problems)),
+            ]),
+          if (patternCounts.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            SectionCard(
+              title: 'Patterns',
+              trailing: pattern == null ? null : TextButton(onPressed: () => setState(() => pattern = null), child: const Text('Clear filter')),
+              child: Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final e in (patternCounts.entries.toList()..sort((a, b) => b.value.$1.compareTo(a.value.$1))))
+                  FilterChip(
+                    label: Text('${e.key} · ${e.value.$2}/${e.value.$1}'),
+                    selected: pattern == e.key,
+                    onSelected: (v) => setState(() => pattern = v ? e.key : null),
                   ),
-                ],
-                const SizedBox(height: 16),
-                SegmentedButton<_View>(
-                  showSelectedIcon: false,
-                  segments: [
-                    const ButtonSegment(value: _View.problems, icon: Icon(Icons.list_alt_rounded), label: Text('Problems')),
-                    ButtonSegment(value: _View.vault, icon: const Icon(Icons.data_object_rounded), label: Text('Snippet vault ($vaultCount)')),
-                  ],
-                  selected: {view},
-                  onSelectionChanged: (v) => setState(() => view = v.first),
-                ),
-                const SizedBox(height: 12),
-                _filters(compact),
-                const SizedBox(height: 12),
-                if (view == _View.vault)
-                  _vault(s, list)
-                else if (list.isEmpty)
-                  SizedBox(
-                      height: 260,
-                      child: EmptyState(
-                          icon: Icons.code_rounded,
-                          title: s.problems.isEmpty ? 'No practice logged' : 'No problems match',
-                          message: s.problems.isEmpty ? 'Log a problem from LeetCode, HackerRank, Codeforces, GeeksforGeeks or anywhere else.' : 'Adjust the filters above.'))
-                else
-                  for (final p in list) _row(context, s, p),
               ]),
-            );
-          },
-        );
+            ),
+          ],
+          const SizedBox(height: 16),
+          SegmentedButton<_View>(
+            showSelectedIcon: false,
+            segments: [
+              const ButtonSegment(value: _View.problems, icon: Icon(Icons.list_alt_rounded), label: Text('Problems')),
+              ButtonSegment(value: _View.vault, icon: const Icon(Icons.data_object_rounded), label: Text('Snippet vault ($vaultCount)')),
+            ],
+            selected: {view},
+            onSelectionChanged: (v) => setState(() => view = v.first),
+          ),
+          const SizedBox(height: 12),
+          _filters(compact),
+          const SizedBox(height: 12),
+          if (view == _View.vault)
+            _vault(s, list)
+          else if (list.isEmpty)
+            SizedBox(
+                height: 260,
+                child: EmptyState(
+                    icon: Icons.code_rounded,
+                    title: s.problems.isEmpty ? 'No practice logged' : 'No problems match',
+                    message: s.problems.isEmpty ? 'Log a problem from LeetCode, HackerRank, Codeforces, GeeksforGeeks or anywhere else.' : 'Adjust the filters above.'))
+          else
+            for (final p in list) _row(context, s, p),
+        ]),
+      );
+    });
   }
 
   Widget _filters(bool compact) {
