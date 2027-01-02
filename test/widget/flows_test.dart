@@ -66,17 +66,131 @@ void main() {
     await tester.closeApp();
   });
 
-  testWidgets('a target is set and opens with its milestones', (tester) async {
+  testWidgets('a target is set with its topics, two a day', (tester) async {
     final session = await demoSession(withData: false);
     await tester.showApp(session);
     await tester.goTo(AppSection.targets);
     await tester.tap(find.text('Set a target').first);
     await tester.settle();
-    await tester.enterText(find.byType(TextField).first, 'Learn SQL');
-    await tester.tap(find.widgetWithText(FilledButton, 'Set target'));
+    final fields = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.at(0), 'Learn SQL');
+    await tester.tapOn(find.text('1 week'));
+    await tester.enterText(fields.at(1), 'SELECT\n- JOIN\n\nGROUP BY');
+    await tester.tapOn(find.text('2 a day'));
+    expect(
+      find.text('3 topics, covered by tomorrow, 6 days to spare.'),
+      findsOneWidget,
+    );
+    await tester.tapOn(find.widgetWithText(FilledButton, 'Set target'));
+    final store = session.store!, target = store.targets.all.single;
+    final today = Clock.today();
+    expect(target.title, 'Learn SQL');
+    expect(target.due, today.plusDays(7));
+    expect(
+      {for (final t in store.topics.all) t.title: t.day},
+      {'SELECT': today, 'JOIN': today, 'GROUP BY': today.plusDays(1)},
+    );
+    expect(find.text('0 of 3 topics covered'), findsOneWidget);
+    await tester.closeApp();
+  });
+
+  testWidgets('a topic holds note, code and checklist', (tester) async {
+    final session = await demoSession(withData: false);
+    final store = session.store!;
+    final target = Target(
+      title: 'Learn SQL',
+      start: Clock.today(),
+      due: Clock.today().plusDays(5),
+    );
+    await store.targets.save(target);
+    await store.addTopics(target, ['SELECT', 'JOIN']);
+    final topic = store.topicsOf(target).first;
+    await tester.showApp(session, size: phone);
+    await tester.tapOn(find.text('SELECT').first);
+    expect(find.text('Topic 1 of 2  ·  Learn SQL'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Reads rows');
+    await tester.pump(const Duration(seconds: 1));
+    expect(store.noteOfTopic(topic)!.body, 'Reads rows');
+
+    await tester.tapOn(find.text('Write code'));
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(TextField),
+          )
+          .last,
+      'SELECT 1;',
+    );
+    await tester.tapOn(find.text('Save code'));
+    expect(store.attachmentsOf(topic.id).single.code, 'SELECT 1;');
+
+    final step = find.byWidgetPredicate(
+      (w) =>
+          w is TextField &&
+          w.decoration?.hintText == 'Add a step and press Enter',
+    );
+    await tester.ensureVisible(step);
+    await tester.enterText(step, 'Read\nPractise\n');
     await tester.settle();
-    expect(find.text('Milestones'), findsOneWidget);
-    expect(session.store!.targets.all.single.title, 'Learn SQL');
+    expect(topic.checklist.map((i) => i.text), ['Read', 'Practise']);
+    for (final text in ['Read', 'Practise']) {
+      await tester.tapOn(
+        find.byWidgetPredicate((w) => w is TickCircle && w.label == text),
+      );
+    }
+    expect(find.text('Every step is done.'), findsOneWidget);
+    await tester.tap(find.text('Mark as covered'));
+    await tester.settle();
+    expect(topic.isDone, isTrue);
+    expect(find.text('Covered. Next: JOIN'), findsOneWidget);
+    await tester.closeApp();
+  });
+
+  testWidgets('a step is renamed, moved and brought back', (tester) async {
+    final session = await demoSession(withData: false);
+    final store = session.store!;
+    final target = Target(
+      title: 'Learn SQL',
+      start: Clock.today(),
+      due: Clock.today().plusDays(5),
+      checklist: [for (final t in 'abc'.split('')) CheckItem(text: 'step $t')],
+    );
+    List<String> steps() => [for (final i in target.checklist) i.text];
+    await store.targets.save(target);
+    await tester.showApp(session);
+    await tester.goTo(AppSection.targets, target.id);
+
+    await tester.tapOn(find.text('step b'));
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.controller?.text == 'step b',
+      ),
+      'step B',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.settle();
+    expect(steps(), ['step a', 'step B', 'step c']);
+
+    await tester.tapOn(find.byTooltip('Remove step').first);
+    expect(steps(), ['step B', 'step c']);
+    await tester.tap(find.text('Undo'));
+    await tester.settle();
+    expect(steps(), ['step a', 'step B', 'step c']);
+
+    final handle = find.byIcon(Icons.drag_indicator_rounded).first;
+    final drag = await tester.startGesture(tester.getCenter(handle));
+    for (var i = 0; i < 10; i++) {
+      await drag.moveBy(const Offset(0, 12));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await drag.up();
+    await tester.settle();
+    expect(steps(), ['step B', 'step c', 'step a']);
     await tester.closeApp();
   });
 
@@ -154,49 +268,6 @@ void main() {
       expect(find.text('Create your space'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
-  });
-
-  testWidgets('a list of steps is planned day by day', (tester) async {
-    final session = await demoSession(withData: false);
-    final store = session.store!;
-    final target = Target(
-      title: 'Learn SQL',
-      start: Clock.today(),
-      due: Clock.today().plusDays(2),
-    );
-    await store.targets.save(target);
-    await tester.showApp(session, size: phone);
-    await tester.goTo(AppSection.targets, target.id);
-    final add = find.text('Add daily targets').last;
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.settle();
-    await tester.tap(find.text('Plan day by day'));
-    await tester.settle();
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.byType(TextField),
-      ),
-      'SELECT\n\nJOIN\nGROUP BY',
-    );
-    await tester.settle();
-    final submit = find.text('Plan 3 steps');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.settle();
-    expect(
-      {for (final g in store.dailyGoals.all) g.title: g.date},
-      {
-        'SELECT': Clock.today(),
-        'JOIN': Clock.today().plusDays(1),
-        'GROUP BY': Clock.today().plusDays(2),
-      },
-    );
-    await tester.goTo(AppSection.today);
-    expect(find.text('SELECT'), findsOneWidget);
-    expect(find.text('JOIN'), findsNothing);
-    await tester.closeApp();
   });
 
   testWidgets('a mailbox turns on only after a test mail', (tester) async {

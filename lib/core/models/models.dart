@@ -11,3 +11,4 @@ export 'mail_settings.dart';
 export 'note.dart';
 export 'target.dart';
 export 'task.dart';
+export 'topic.dart';

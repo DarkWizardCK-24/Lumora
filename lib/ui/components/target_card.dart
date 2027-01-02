@@ -6,14 +6,14 @@ class TargetCard extends StatelessWidget {
 
   final Target target;
 
-  /// Adds the next milestone, daily targets and study time.
+  /// Adds the next topic, the pace and study time.
   final bool detailed;
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LearningStore>();
     final forecast = store.forecastOf(target);
-    final milestones = store.milestonesOf(target);
+    final topics = store.topicsOf(target);
     final left = Clock.today().daysUntil(target.due);
     return AppCard(
       onTap: () =>
@@ -57,9 +57,9 @@ class TargetCard extends StatelessWidget {
                             1 => '1 day left',
                             _ => '$left days left',
                           },
-                        if (milestones.isNotEmpty)
-                          '${milestones.where((m) => m.isDone).length}'
-                              '/${milestones.length} milestones',
+                        if (topics.isNotEmpty)
+                          '${topics.where((t) => t.isDone).length}'
+                              '/${topics.length} topics',
                       ].join('  ·  '),
                       style: context.text.bodySmall,
                     ),
@@ -86,27 +86,23 @@ class TargetCard extends StatelessWidget {
   }
 
   List<Widget> _details(BuildContext context, LearningStore store) {
-    final today = Clock.today();
-    final next = store.milestonesOf(target).where((m) => !m.isDone).firstOrNull;
-    final goals = store
-        .dailyGoalsOn(today)
-        .where((g) => g.targetId == target.id);
+    final next = store.nextTopicOf(target);
+    final pace = store.paceOf(target);
     final studied = Fmt.minutes(store.minutesFor(target));
     return [
       _line(
         context,
-        Icons.route_rounded,
+        Icons.topic_rounded,
         next == null
-            ? 'No open milestone'
-            : 'Next: ${next.title}, ${Fmt.relativeDay(next.due)}',
+            ? 'No open topic'
+            : 'Next: ${next.title}, ${Fmt.relativeDay(next.day)}',
       ),
       _line(
         context,
         Icons.today_rounded,
-        goals.isEmpty
-            ? 'No daily target today'
-            : '${goals.where((g) => g.isDoneOn(today)).length} of '
-                  '${goals.length} daily targets done today',
+        pace.open == 0
+            ? 'Finish by ${Fmt.dayYear(target.due)}'
+            : '${pace.needed} a day to finish by ${Fmt.day(target.due)}',
       ),
       _line(
         context,

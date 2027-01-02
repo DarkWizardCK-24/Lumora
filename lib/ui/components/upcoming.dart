@@ -1,6 +1,6 @@
 import '../ui.dart';
 
-/// The next deadlines of targets and milestones, on a timeline.
+/// The next topic and the finish date of each target, on a timeline.
 class UpcomingDeadlines extends StatelessWidget {
   const UpcomingDeadlines({super.key, this.limit = 6});
 
@@ -11,10 +11,19 @@ class UpcomingDeadlines extends StatelessWidget {
     final store = context.watch<LearningStore>();
     final entries = [
       for (final t in store.activeTargets) ...[
-        (target: t, title: t.title, due: t.due, isTarget: true),
-        for (final m in store.milestonesOf(t))
-          if (!m.isDone)
-            (target: t, title: m.title, due: m.due, isTarget: false),
+        (target: t, id: t.id, title: t.title, due: t.due, isTarget: true),
+        if (store
+                .topicsOf(t)
+                .where((x) => !x.isDone && x.day.isAfter(Clock.today()))
+                .firstOrNull
+            case final next?)
+          (
+            target: t,
+            id: next.id,
+            title: next.title,
+            due: next.day,
+            isTarget: false,
+          ),
       ],
     ]..sort((a, b) => a.due.compareTo(b.due));
     final shown = entries.take(limit).toList();
@@ -23,7 +32,7 @@ class UpcomingDeadlines extends StatelessWidget {
       children: [
         if (shown.isEmpty)
           Text(
-            'Deadlines of targets and milestones appear here.',
+            'Your next topics and finish dates appear here.',
             style: context.text.bodySmall,
           ),
         for (final (i, e) in shown.indexed)
@@ -31,16 +40,14 @@ class UpcomingDeadlines extends StatelessWidget {
             isFirst: i == 0,
             isLast: i == shown.length - 1,
             node: IconBadge(
-              e.isTarget ? Icons.flag_rounded : Icons.route_rounded,
+              e.isTarget ? Icons.flag_rounded : Icons.topic_rounded,
               color: labelColor(e.target.colorIndex),
               size: 32,
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: () => context.read<NavProvider>().open(
-                AppSection.targets,
-                e.target.id,
-              ),
+              onTap: () =>
+                  context.read<NavProvider>().open(AppSection.targets, e.id),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
                 child: Column(

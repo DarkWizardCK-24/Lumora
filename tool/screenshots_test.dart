@@ -28,6 +28,7 @@ const _pages = <String, (AppSection, String?)>{
   'tasks': (AppSection.tasks, null),
   'targets': (AppSection.targets, null),
   'target-detail': (AppSection.targets, 'python'),
+  'topic': (AppSection.targets, 'functions'),
   'notes': (AppSection.notes, null),
   'flashcards': (AppSection.flashcards, null),
   'coding': (AppSection.coding, null),
@@ -36,12 +37,13 @@ const _pages = <String, (AppSection, String?)>{
   'more': (AppSection.more, null),
 };
 
-Future<void> _capture(WidgetTester tester, String name, double ratio) async {
-  final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.byType(RepaintBoundary).first,
-  );
+/// Saves the whole window, with any dialog on top.
+Future<void> _capture(WidgetTester tester, String name) async {
+  final view = tester.binding.renderViews.first;
+  // ignore: invalid_use_of_protected_member
+  final layer = view.layer! as OffsetLayer;
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: ratio);
+    final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     await File('$_folder/$name.png').writeAsBytes(data!.buffer.asUint8List());
   });
@@ -53,6 +55,25 @@ Future<void> _loadLogo(WidgetTester tester) async {
       const AssetImage('assets/branding/logo.png'),
       tester.element(find.byType(Scaffold).first),
     ),
+  );
+  await tester.settle();
+}
+
+/// Fills in a new target without saving it.
+Future<void> _showTargetForm(WidgetTester tester) async {
+  final label = find.text('Set a target');
+  await tester.tap(
+    label.evaluate().isEmpty ? find.byTooltip('Set a target') : label,
+  );
+  await tester.settle();
+  final fields = find.descendant(
+    of: find.byWidgetPredicate((w) => w is BottomSheet || w is Dialog),
+    matching: find.byType(TextField),
+  );
+  await tester.enterText(fields.at(0), 'Learn SQL for work');
+  await tester.enterText(
+    fields.at(1),
+    'SELECT and WHERE\nSorting and limits\nJoins\nGROUP BY\nSubqueries',
   );
   await tester.settle();
 }
@@ -82,13 +103,20 @@ void main() {
           continue;
         }
         await tester.goTo(section, id);
-        await _capture(tester, '$device-$name', d.ratio);
+        await _capture(tester, '$device-$name');
+      }
+      if (device != 'tablet') {
+        await tester.goTo(AppSection.targets);
+        await _showTargetForm(tester);
+        await _capture(tester, '$device-new-target');
+        await tester.tap(find.byTooltip('Close'));
+        await tester.settle();
       }
       await session.store!.updateSettings(
         (s) => s.appearance = AppearanceMode.dark,
       );
       await tester.goTo(AppSection.today);
-      await _capture(tester, '$device-today-dark', d.ratio);
+      await _capture(tester, '$device-today-dark');
       await tester.closeApp();
       debugDefaultTargetPlatformOverride = null;
     });
@@ -99,6 +127,6 @@ void main() {
     final session = await SessionProvider.open(MemoryStorage());
     await tester.showApp(session, size: d.size, pixelRatio: d.ratio);
     await _loadLogo(tester);
-    await _capture(tester, 'desktop-sign-in', d.ratio);
+    await _capture(tester, 'desktop-sign-in');
   });
 }

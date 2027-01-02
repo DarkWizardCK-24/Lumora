@@ -5,6 +5,7 @@ import 'daily_goal_service.dart';
 import 'day_service.dart';
 import 'target_service.dart';
 import 'task_service.dart';
+import 'topic_service.dart';
 
 /// One reason to write a mail. [key] makes sure it is sent only once.
 typedef AlertSection = ({String key, String title, List<String> lines});
@@ -32,19 +33,19 @@ class MailMessage {
 
   String get html =>
       '<div style="background:#ffffff;padding:24px;'
-      'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2b2313">'
+      'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1e1b3a">'
       '<div style="max-width:520px;margin:0 auto">'
-      '<div style="background:#ffb824;color:#2b2313;border-radius:16px;'
+      '<div style="background:#4338ca;color:#ffffff;border-radius:16px;'
       'padding:18px 22px;font-size:20px;font-weight:600">Lumora</div>'
       '${sections.map(_sectionHtml).join()}'
-      '<p style="color:#6e6350;font-size:12px;text-align:center">'
+      '<p style="color:#5d6078;font-size:12px;text-align:center">'
       'Sent by Lumora on your own device. Change your alerts in Settings.</p>'
       '</div></div>';
 
   static String _sectionHtml(AlertSection s) =>
-      '<div style="background:#fffdf6;border:1px solid #f1e6cc;'
+      '<div style="background:#ffffff;border:1px solid #e6e8f2;'
       'border-radius:16px;padding:16px 22px;margin:12px 0">'
-      '<div style="font-size:16px;font-weight:600;color:#9a5b00">'
+      '<div style="font-size:16px;font-weight:600;color:#4338ca">'
       '${_escape(s.title)}</div>'
       '${s.lines.map((l) => '<p style="margin:8px 0;font-size:14px">${_escape(l)}</p>').join()}'
       '</div>';
@@ -84,15 +85,16 @@ extension MailAlertService on LearningStore {
                 'You studied ${Fmt.minutes(minutesFor(t))} for it. Well done!',
               ],
             ),
-      if (_wants(MailAlert.milestoneDone))
-        for (final m in milestones.all)
-          if (_isNews(m.doneAt, today))
+      if (_wants(MailAlert.topicDone))
+        for (final t in topics.all)
+          if (_isNews(t.doneAt, today))
             (
-              key: 'milestoneDone-${m.id}',
-              title: 'Milestone reached: ${m.title}',
+              key: 'topicDone-${t.id}',
+              title: 'Topic covered: ${t.title}',
               lines: [
-                if (targets[m.targetId] case final t?)
-                  '${t.title} is now at ${(progressOf(t) * 100).round()}%.',
+                if (targets[t.targetId] case final target?)
+                  '${target.title} is now at '
+                      '${(progressOf(target) * 100).round()}%.',
               ],
             ),
       if (_wants(MailAlert.dayDone) &&
@@ -170,9 +172,13 @@ extension MailAlertService on LearningStore {
       if (b.status == BookingStatus.planned)
         '${Fmt.timeOfDay(b.startMinute)}  ${b.title} '
             '(${Fmt.minutes(b.duration)})',
-    for (final g in dailyGoalsToDo(day))
+    for (final t in topicsToDo(day))
+      if (!t.isDone)
+        'Topic: ${t.title} (${targets[t.targetId]!.title})'
+            '${t.isLate ? ', planned for ${Fmt.day(t.day)}' : ''}',
+    for (final g in dailyGoalsOn(day))
       if (!g.isDoneOn(day))
-        'Daily target: ${g.title} (${targets[g.targetId]!.title})',
+        'Practice: ${g.title} (${targets[g.targetId]!.title})',
     for (final t in tasksOn(day))
       if (!t.isDone)
         'Task: ${t.title}'
@@ -181,24 +187,18 @@ extension MailAlertService on LearningStore {
 
   Iterable<AlertSection> _deadlines(DateTime today) sync* {
     const notice = {3: 'in 3 days', 1: 'tomorrow', 0: 'today'};
-    AlertSection? section(String id, String title, DateTime due, double done) {
-      final when = notice[today.daysUntil(due)];
-      if (when == null) return null;
-      return (
-        key: 'due-$id-${due.dayKey}-${today.dayKey}',
-        title: '$title is due $when',
-        lines: ['${(done * 100).round()}% done so far.'],
-      );
-    }
-
     for (final t in activeTargets) {
-      final s = section(t.id, t.title, t.due, progressOf(t));
-      if (s != null) yield s;
-      for (final m in milestonesOf(t)) {
-        if (m.isDone) continue;
-        final s = section(m.id, m.title, m.due, m.progress);
-        if (s != null) yield s;
-      }
+      final when = notice[today.daysUntil(t.due)];
+      if (when == null) continue;
+      final open = paceOf(t).open;
+      yield (
+        key: 'due-${t.id}-${t.due.dayKey}-${today.dayKey}',
+        title: '${t.title} is due $when',
+        lines: [
+          '${(progressOf(t) * 100).round()}% done so far.',
+          if (open > 0) '$open topic${open == 1 ? '' : 's'} left to cover.',
+        ],
+      );
     }
   }
 }

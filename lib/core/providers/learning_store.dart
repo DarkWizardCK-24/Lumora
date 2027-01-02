@@ -1,18 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/collection.dart';
 import '../data/record_store.dart';
+import '../data/topic_migration.dart';
 import '../models/models.dart';
 import '../utils/dates.dart';
 
 /// Everything the signed-in learner owns. Widgets watch this one object.
 class LearningStore extends ChangeNotifier {
   LearningStore(this._records) {
-    final raw = _records.readAll();
+    final raw = {..._records.readAll()};
+    final moved = moveToTopics(raw);
+    raw
+      ..addAll(moved.put)
+      ..removeWhere((key, _) => moved.delete.contains(key));
+    if (moved.delete.isNotEmpty) unawaited(_store(moved));
     bookings.load(raw);
     tasks.load(raw);
     targets.load(raw);
-    milestones.load(raw);
+    topics.load(raw);
     dailyGoals.load(raw);
     dayChecklists.load(raw);
     studyLogs.load(raw);
@@ -30,7 +38,7 @@ class LearningStore extends ChangeNotifier {
   late final bookings = _collection('booking', Booking.fromJson);
   late final tasks = _collection('task', Task.fromJson);
   late final targets = _collection('target', Target.fromJson);
-  late final milestones = _collection('milestone', Milestone.fromJson);
+  late final topics = _collection('topic', Topic.fromJson);
   late final dailyGoals = _collection('daily', DailyGoal.fromJson);
   late final dayChecklists = _collection('day', DayChecklist.fromJson);
   late final studyLogs = _collection('log', StudyLog.fromJson);
@@ -50,6 +58,12 @@ class LearningStore extends ChangeNotifier {
     String name,
     T Function(Json) fromJson,
   ) => Collection<T>(name, fromJson, _records, _changed);
+
+  /// Writes the new records before the old ones go, so nothing gets lost.
+  Future<void> _store(RecordChanges changes) async {
+    await _records.putAll(changes.put);
+    await _records.deleteAll(changes.delete);
+  }
 
   void _changed() {
     _bookingsByDay = null;

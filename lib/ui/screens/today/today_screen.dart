@@ -1,6 +1,6 @@
 import '../../../core/providers/session_provider.dart';
-import '../../components/daily_goals.dart';
 import '../../components/day_planner.dart';
+import '../../components/day_topics.dart';
 import '../../components/getting_started.dart';
 import '../../components/target_card.dart';
 import '../../components/upcoming.dart';
@@ -56,7 +56,7 @@ class _TodayScreenState extends State<TodayScreen> {
             child: Stacked(
               key: ValueKey(_day),
               children: [
-                DailyGoalsCard(day: _day),
+                DayTopicsCard(day: _day),
                 DayTimeline(day: _day),
                 DayNoteCard(day: _day),
               ],

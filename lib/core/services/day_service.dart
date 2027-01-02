@@ -3,6 +3,7 @@ import '../providers/learning_store.dart';
 import '../utils/clock.dart';
 import '../utils/dates.dart';
 import 'daily_goal_service.dart';
+import 'topic_service.dart';
 
 enum DayStatus {
   none(''),
@@ -21,6 +22,7 @@ extension DayService on LearningStore {
     final ticks = [
       for (final b in bookingsOn(day))
         if (!b.isSkipped) b.isDone,
+      for (final t in topicsOn(day)) t.isDone,
       for (final g in dailyGoalsOn(day)) g.isDoneOn(day),
     ];
     if (ticks.isEmpty) {
@@ -30,6 +32,19 @@ extension DayService on LearningStore {
     if (done == ticks.length) return DayStatus.done;
     if (done > 0) return DayStatus.partial;
     return day.isBefore(Clock.today()) ? DayStatus.missed : DayStatus.booked;
+  }
+
+  /// Everything to tick on [day]: sessions, topics, practice and tasks.
+  ({int done, int total}) ticksOn(DateTime day) {
+    final ticks = [
+      for (final b in bookingsOn(day))
+        if (!b.isSkipped) b.isDone,
+      for (final t in topicsOn(day)) t.isDone,
+      for (final g in dailyGoalsOn(day)) g.isDoneOn(day),
+      for (final t in tasks.all)
+        if (t.due?.isSameDay(day) ?? false) t.isDone,
+    ];
+    return (done: ticks.where((t) => t).length, total: ticks.length);
   }
 
   int plannedOn(DateTime day) =>

@@ -18,8 +18,8 @@ enum MailProvider {
 enum MailAlert {
   morningPlan('Morning plan', 'What you booked and planned for today'),
   eveningCheck('Evening check', 'What is still open today'),
-  dayDone('Day completed', 'Every session, task and daily target is done'),
-  milestoneDone('Milestone reached', 'As soon as you tick a milestone'),
+  dayDone('Day completed', 'Every session, topic and task is done'),
+  topicDone('Topic covered', 'One mail for every topic you finish'),
   targetDone('Target finished', 'As soon as you finish a target'),
   dueSoon('Deadline close', '3 days before, 1 day before and on the day'),
   runningLate('Running late', 'Once a week while a target is behind'),
@@ -42,7 +42,8 @@ class MailSettings {
     this.sendTo = '',
     Set<MailAlert>? alerts,
     Map<String, String>? sent,
-  }) : alerts = alerts ?? MailAlert.values.toSet(),
+  }) : alerts = alerts ?? {...MailAlert.values}
+         ..remove(MailAlert.topicDone),
        sent = sent ?? {};
 
   factory MailSettings.fromJson(Json j) => MailSettings(

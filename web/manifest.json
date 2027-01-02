@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#FFB824",
+    "theme_color": "#4338CA",
     "description": "An offline learning planner and tracker.",
     "orientation": "any",
     "prefer_related_applications": false,

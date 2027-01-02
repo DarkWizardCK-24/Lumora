@@ -5,10 +5,10 @@ enum AppearanceMode { system, light, dark }
 
 /// The accent a learner picks for the whole app.
 enum AccentTheme {
-  amber('Amber'),
   indigo('Indigo'),
+  green('Green'),
   purple('Purple'),
-  green('Green');
+  amber('Amber');
 
   const AccentTheme(this.label);
   final String label;
@@ -18,7 +18,7 @@ enum AccentTheme {
 class AppSettings implements Entity {
   AppSettings({
     this.appearance = AppearanceMode.light,
-    this.accent = AccentTheme.amber,
+    this.accent = AccentTheme.indigo,
     this.dailyGoalMinutes = 60,
     this.remindersOn = true,
     List<int>? reminderTimes,
@@ -29,16 +29,18 @@ class AppSettings implements Entity {
        remindersShown = remindersShown ?? {};
 
   factory AppSettings.fromJson(Json j) => AppSettings(
-    appearance: _keepsLook(j) || j['appearance'] == AppearanceMode.dark.name
-        ? enumByName(
+    // The first design followed the system unless told otherwise.
+    appearance: j['design'] == null && j['appearance'] != 'dark'
+        ? AppearanceMode.light
+        : enumByName(
             AppearanceMode.values,
             j['appearance'],
             AppearanceMode.light,
-          )
-        : AppearanceMode.light,
-    accent: _keepsLook(j)
-        ? enumByName(AccentTheme.values, j['accent'], AccentTheme.amber)
-        : AccentTheme.amber,
+          ),
+    // Amber was the default of the second design, not a choice.
+    accent: j['design'] != _design && j['accent'] == 'amber'
+        ? AccentTheme.indigo
+        : enumByName(AccentTheme.values, j['accent'], AccentTheme.indigo),
     dailyGoalMinutes: j['dailyGoalMinutes'] ?? 60,
     remindersOn: j['remindersOn'] ?? true,
     reminderTimes: (j['reminderTimes'] as List?)?.cast<int>().toList(),
@@ -47,9 +49,7 @@ class AppSettings implements Entity {
   );
 
   /// Version of the design. Settings saved before it start with its colours.
-  static const _design = 2;
-
-  static bool _keepsLook(Json j) => j['design'] == _design;
+  static const _design = 3;
 
   static const recordId = 'settings';
 

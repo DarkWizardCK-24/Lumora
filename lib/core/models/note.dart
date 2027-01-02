@@ -11,6 +11,7 @@ class Note implements Entity {
     this.favourite = false,
     this.archived = false,
     this.dayKey,
+    this.topicId,
     DateTime? updatedAt,
   }) : id = id ?? newId(),
        tags = tags ?? [],
@@ -24,6 +25,7 @@ class Note implements Entity {
     favourite: j['favourite'] ?? false,
     archived: j['archived'] ?? false,
     dayKey: j['dayKey'],
+    topicId: j['topicId'],
     updatedAt: dateOrNull(j['updatedAt']),
   );
 
@@ -37,6 +39,9 @@ class Note implements Entity {
 
   /// Set when this is the note of a calendar day.
   final String? dayKey;
+
+  /// Set when this is the note of a topic.
+  final String? topicId;
   DateTime updatedAt;
 
   bool get isEmpty => title.trim().isEmpty && body.trim().isEmpty;
@@ -56,6 +61,7 @@ class Note implements Entity {
     'favourite': favourite,
     'archived': archived,
     'dayKey': dayKey,
+    'topicId': topicId,
     'updatedAt': updatedAt.toIso8601String(),
   };
 }

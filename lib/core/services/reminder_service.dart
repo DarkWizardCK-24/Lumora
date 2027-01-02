@@ -5,6 +5,7 @@ import '../utils/dates.dart';
 import 'daily_goal_service.dart';
 import 'target_service.dart';
 import 'task_service.dart';
+import 'topic_service.dart';
 
 /// The text of one reminder on screen.
 class ReminderMessage {
@@ -41,7 +42,10 @@ extension ReminderService on LearningStore {
     final open = bookingsOn(today)
         .where((b) => b.status == BookingStatus.planned)
         .toList();
-    final goals = dailyGoalsToDo(today).where((g) => !g.isDoneOn(today)).length;
+    final topics = topicsToDo(today).where((t) => !t.isDone).toList();
+    final practice = dailyGoalsOn(today)
+        .where((g) => !g.isDoneOn(today))
+        .length;
     final dueTasks = tasksOn(today).where((t) => !t.isDone).length;
     final left = settings.dailyGoalMinutes - minutesOn(today);
     final behind = activeTargets.where((t) {
@@ -57,12 +61,19 @@ extension ReminderService on LearningStore {
           'Next: ${open.first.title} at '
               '${Fmt.timeOfDay(open.first.startMinute)}'
               '${open.length > 1 ? ' (+${open.length - 1} more)' : ''}',
-        if (goals > 0) '$goals daily target${goals == 1 ? '' : 's'} open',
+        if (topics.isNotEmpty)
+          'To cover: ${topics.first.title}'
+              '${topics.length > 1 ? ' (+${topics.length - 1} more)' : ''}',
+        if (practice > 0) '$practice practice step${practice == 1 ? '' : 's'}',
         if (dueTasks > 0) '$dueTasks task${dueTasks == 1 ? '' : 's'} due',
         for (final t in behind.take(3))
           '${t.title}: ${forecastOf(t).health.label.toLowerCase()}, '
               'due ${Fmt.relativeDay(t.due)}',
-        if (open.isEmpty && goals == 0 && dueTasks == 0 && behind.isEmpty)
+        if (open.isEmpty &&
+            topics.isEmpty &&
+            practice == 0 &&
+            dueTasks == 0 &&
+            behind.isEmpty)
           'Nothing else is waiting today.',
       ],
     );

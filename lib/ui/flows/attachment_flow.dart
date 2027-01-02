@@ -7,39 +7,106 @@ import 'package:flutter/services.dart';
 import '../../core/utils/code_highlighter.dart';
 import '../ui.dart';
 
-/// Lets the learner pick a file and attaches it to [ownerId].
-Future<void> attachFile(BuildContext context, String ownerId) async {
+String _ending(String name) => name.split('.').last.toLowerCase();
+
+/// Whether [item] is a picture that can be shown.
+bool isPicture(Attachment item) =>
+    item.kind == AttachmentKind.file &&
+    const {
+      'png',
+      'jpg',
+      'jpeg',
+      'gif',
+      'webp',
+      'bmp',
+    }.contains(_ending(item.name));
+
+/// Lets the learner pick files and attaches them to [ownerId].
+///
+/// With [asCode], source files are stored as code, so they can be read and
+/// edited in the app.
+Future<void> attachFiles(
+  BuildContext context,
+  String ownerId, {
+  bool asCode = false,
+}) async {
   final store = context.read<LearningStore>();
+  final failed = <String>[], tooBig = <String>[];
+  var added = 0;
   try {
-    final file = await FilePicker.pickFile();
-    if (file == null) return;
-    final size = file.lengthSync() ?? await file.length();
-    final tooBig = size != null && size > Attachment.maxBytes;
-    final bytes = tooBig ? null : await file.readAsBytes();
-    if (bytes == null || bytes.length > Attachment.maxBytes) {
-      if (context.mounted) {
-        context.showMessage(
-          '${file.name} is larger than ${Fmt.bytes(Attachment.maxBytes)}.',
-        );
+    for (final file in await FilePicker.pickFiles()) {
+      try {
+        final size = file.lengthSync() ?? await file.length();
+        final bytes = size != null && size > Attachment.maxBytes
+            ? null
+            : await file.readAsBytes();
+        if (bytes == null || bytes.length > Attachment.maxBytes) {
+          tooBig.add(file.name);
+          continue;
+        }
+        await storeFile(store, ownerId, file.name, bytes, asCode: asCode);
+        added++;
+      } catch (error) {
+        debugPrint('Attaching a file failed: $error');
+        failed.add(file.name);
       }
-      return;
     }
-    await store.saveFile(
-      Attachment(
-        ownerId: ownerId,
-        kind: AttachmentKind.file,
-        name: file.name,
-        size: bytes.length,
-      ),
-      bytes,
-    );
   } catch (error) {
-    debugPrint('Attaching a file failed: $error');
-    if (context.mounted) {
-      context.showMessage('That file could not be attached.');
-    }
+    debugPrint('Picking files failed: $error');
+    failed.add('The file');
+  }
+  if (!context.mounted) return;
+  if (tooBig.isNotEmpty) {
+    context.showMessage(
+      '${tooBig.join(', ')}: larger than ${Fmt.bytes(Attachment.maxBytes)}.',
+    );
+  } else if (failed.isNotEmpty) {
+    context.showMessage('${failed.join(', ')} could not be attached.');
+  } else if (added > 0) {
+    context.showMessage(
+      added == 1 ? 'File attached.' : '$added files attached.',
+    );
   }
 }
+
+/// Stores [bytes] as an attachment of [ownerId]: as code when [asCode] is set
+/// and the file holds text in a known language, otherwise as a file.
+Future<void> storeFile(
+  LearningStore store,
+  String ownerId,
+  String name,
+  Uint8List bytes, {
+  bool asCode = false,
+}) async {
+  final language = asCode ? languageOfFile(name) : null;
+  if (language != null && bytes.length <= _maxCodeBytes) {
+    try {
+      final code = utf8.decode(bytes).replaceAll('\r\n', '\n');
+      return await store.attachments.save(
+        Attachment(
+          ownerId: ownerId,
+          kind: AttachmentKind.code,
+          name: name,
+          language: language,
+          code: code,
+        ),
+      );
+    } on FormatException {
+      // Not text after all: keep the file as it is.
+    }
+  }
+  await store.saveFile(
+    Attachment(
+      ownerId: ownerId,
+      kind: AttachmentKind.file,
+      name: name,
+      size: bytes.length,
+    ),
+    bytes,
+  );
+}
+
+const _maxCodeBytes = 200 * 1024;
 
 /// Writes a copy of a file or program wherever the learner chooses.
 Future<void> exportAttachment(BuildContext context, Attachment item) async {
@@ -84,12 +151,11 @@ Future<void> _previewFile(BuildContext context, Attachment item) async {
     context.showMessage('This file is no longer stored.');
     return;
   }
-  final ending = item.name.split('.').last.toLowerCase();
+  final ending = _ending(item.name);
   final language = languageOfFile(item.name);
   final isText =
       language != null || {'txt', 'md', 'csv', 'log', 'json'}.contains(ending);
-  final Widget? preview =
-      {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'}.contains(ending)
+  final Widget? preview = isPicture(item)
       ? ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Image.memory(
@@ -156,7 +222,7 @@ Future<void> showCodeForm(
   Attachment? item,
 }) => showPanel(
   context,
-  title: item == null ? 'Add a program' : 'Edit program',
+  title: item == null ? 'Add code' : 'Edit code',
   width: 680,
   child: _CodeForm(ownerId, item),
 );
@@ -236,7 +302,7 @@ class _CodeFormState extends State<_CodeForm> {
         'Code',
         child: CodeInput(controller: _code, error: _error),
       ),
-      SubmitButton(label: 'Save program', onPressed: _submit),
+      SubmitButton(label: 'Save code', onPressed: _submit),
     ],
   );
 }

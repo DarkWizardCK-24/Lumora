@@ -3,7 +3,7 @@ import 'entity.dart';
 
 enum AttachmentKind { file, code, note }
 
-/// A file, program or linked note that belongs to a target, milestone or day.
+/// A file, program or linked note that belongs to a target, topic or day.
 class Attachment implements Entity {
   Attachment({
     String? id,

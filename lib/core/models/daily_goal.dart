@@ -2,9 +2,7 @@ import '../utils/dates.dart';
 import '../utils/ids.dart';
 import 'entity.dart';
 
-/// A small target for a day, inside a bigger [Target].
-///
-/// It either belongs to one [date], or repeats on [weekdays] from [from] until
+/// Practice that repeats inside a [Target], on [weekdays] from [from] until
 /// the target is due.
 class DailyGoal implements Entity {
   DailyGoal({
@@ -12,7 +10,6 @@ class DailyGoal implements Entity {
     required this.targetId,
     required this.title,
     required this.from,
-    this.date,
     List<int>? weekdays,
     Set<String>? doneOn,
   }) : id = id ?? newId(),
@@ -24,7 +21,6 @@ class DailyGoal implements Entity {
     targetId: j['targetId'],
     title: j['title'],
     from: parseDay(j['from']),
-    date: j['date'] == null ? null : parseDay(j['date']),
     weekdays: (j['weekdays'] as List?)?.cast<int>().toList(),
     doneOn: (j['doneOn'] as List?)?.cast<String>().toSet(),
   );
@@ -33,12 +29,7 @@ class DailyGoal implements Entity {
   final String id;
   final String targetId;
   String title;
-
-  /// First day of a repeating goal.
-  DateTime from;
-
-  /// Set for a goal that belongs to a single day.
-  DateTime? date;
+  final DateTime from;
 
   /// Days of the week it repeats on: 1 is Monday, 7 is Sunday.
   List<int> weekdays;
@@ -46,10 +37,7 @@ class DailyGoal implements Entity {
   /// Day keys on which it was ticked.
   final Set<String> doneOn;
 
-  bool get repeats => date == null;
-
-  bool isDoneOn(DateTime day) =>
-      repeats ? doneOn.contains(day.dayKey) : doneOn.isNotEmpty;
+  bool isDoneOn(DateTime day) => doneOn.contains(day.dayKey);
 
   @override
   Json toJson() => {
@@ -57,7 +45,6 @@ class DailyGoal implements Entity {
     'targetId': targetId,
     'title': title,
     'from': from.dayKey,
-    'date': date?.dayKey,
     'weekdays': weekdays,
     'doneOn': doneOn.toList(),
   };

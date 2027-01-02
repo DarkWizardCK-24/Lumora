@@ -203,7 +203,7 @@ typedef HeroStat = ({
   VoidCallback? onTap,
 });
 
-/// The dark summary at the top of a page: a ring, a message and three figures.
+/// The summary at the top of a page: a ring, a message and three figures.
 class HeroPanel extends StatelessWidget {
   const HeroPanel({
     super.key,
@@ -229,7 +229,6 @@ class HeroPanel extends StatelessWidget {
       value: progress,
       size: compact ? 92 : 108,
       stroke: 10,
-      color: context.colors.mark,
       trackColor: context.colors.canvas.withValues(alpha: 0.7),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -324,7 +323,14 @@ class _HeroFigure extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(stat.icon, size: 18, color: context.accent),
+            Icon(
+              stat.icon,
+              size: 18,
+              // The streak is the one figure that glows.
+              color: stat.icon == Icons.local_fire_department_rounded
+                  ? context.colors.highlight
+                  : context.accent,
+            ),
             const SizedBox(height: 4),
             FittedBox(
               child: CountUp(

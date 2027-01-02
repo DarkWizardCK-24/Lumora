@@ -6,3 +6,4 @@ export 'reminder_service.dart';
 export 'review_service.dart';
 export 'target_service.dart';
 export 'task_service.dart';
+export 'topic_service.dart';

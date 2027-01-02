@@ -62,34 +62,78 @@ Future<void> addDemoData(LearningStore store) async {
   );
   await store.targets.saveAll([python, dsa, spanish]);
 
-  await store.milestones.saveAll([
-    Milestone(
-      id: 'm1',
-      targetId: 'python',
-      title: 'Syntax and data types',
-      due: today.plusDays(-12),
-      doneAt: today.plusDays(-13),
-      checklist: steps(3, ['Variables', 'Lists and dicts', 'Loops']),
-    ),
-    Milestone(
-      id: 'm2',
-      targetId: 'python',
-      title: 'Functions and modules',
-      due: today.plusDays(3),
+  var order = 0;
+  Topic topic(
+    String target,
+    int day,
+    String title, {
+    String? id,
+    bool done = false,
+    List<CheckItem>? checklist,
+  }) => Topic(
+    id: id,
+    targetId: target,
+    title: title,
+    day: today.plusDays(day),
+    order: order++,
+    doneAt: done ? demoNow.plusDays(day) : null,
+    checklist: checklist,
+  );
+
+  await store.topics.saveAll([
+    for (final (i, title) in const [
+      'Variables and types',
+      'Strings',
+      'Lists and tuples',
+      'Dictionaries',
+      'If, else and loops',
+      'Writing a first program',
+      'List comprehensions',
+      'Sorting with a key',
+    ].indexed)
+      topic('python', -23 + i * 3, title, done: true),
+    topic(
+      'python',
+      0,
+      'Functions and arguments',
+      id: 'functions',
       checklist: steps(3, [
-        'Arguments and defaults',
-        'Lambda functions',
-        'Import your own module',
-        'Write 5 practice programs',
+        'Read the chapter',
+        'Try default values',
+        'Use *args and **kwargs',
+        'Write 2 programs of my own',
       ]),
     ),
-    Milestone(
-      id: 'm3',
-      targetId: 'python',
-      title: 'Files and error handling',
-      due: today.plusDays(16),
-      checklist: steps(0, ['Read and write CSV', 'try, except, finally']),
+    topic('python', 0, 'Import your own module', done: true),
+    topic(
+      'python',
+      1,
+      'Read and write CSV files',
+      checklist: steps(0, ['Open a file', 'Loop over rows']),
     ),
+    topic('python', 2, 'Errors: try and except'),
+    topic('python', 4, 'Classes and objects'),
+    topic('python', 6, 'Working with dates'),
+    topic('python', 9, 'Calling a web API'),
+    topic('python', 12, 'Build the report script'),
+    for (final (i, title) in const [
+      'Arrays',
+      'Strings',
+      'Hash maps',
+      'Two pointers',
+      'Sliding window',
+      'Stacks',
+    ].indexed)
+      topic('dsa', -24 + i * 4, title, done: true),
+    topic('dsa', -1, 'Linked lists'),
+    topic('dsa', 1, 'Binary trees'),
+    topic('dsa', 3, 'Heaps'),
+    topic('dsa', 6, 'Graphs'),
+    topic('spanish', -8, 'Greetings', done: true),
+    topic('spanish', -4, 'Present tense', done: true),
+    topic('spanish', 2, 'Ser and estar'),
+    topic('spanish', 9, 'Ordering food'),
+    topic('spanish', 16, 'Past tense'),
   ]);
 
   await store.dailyGoals.saveAll([
@@ -109,26 +153,6 @@ Future<void> addDemoData(LearningStore store) async {
       weekdays: [1, 2, 3, 4, 5],
       doneOn: {for (var d = -20; d < 0; d += 2) today.plusDays(d).dayKey},
     ),
-    DailyGoal(
-      targetId: 'spanish',
-      title: 'Learn 10 new words',
-      from: today.plusDays(-10),
-      doneOn: {for (var d = -10; d < 0; d++) today.plusDays(d).dayKey},
-    ),
-    for (final (day, title) in const [
-      (-1, 'Practise default arguments'),
-      (0, 'Import a module from another file'),
-      (1, 'Write a small CSV reader'),
-      (3, 'Handle a missing file'),
-      (5, 'Use try and except'),
-    ])
-      DailyGoal(
-        targetId: 'python',
-        title: title,
-        from: today.plusDays(day),
-        date: today.plusDays(day),
-        doneOn: day < 0 ? {today.plusDays(day).dayKey} : null,
-      ),
   ]);
 
   Booking booking(
@@ -247,12 +271,14 @@ Future<void> addDemoData(LearningStore store) async {
     int daysAgo, {
     bool favourite = false,
     String? dayKey,
+    String? topicId,
   }) => Note(
     title: title,
     body: body,
     tags: tags,
     favourite: favourite,
     dayKey: dayKey,
+    topicId: topicId,
     updatedAt: demoNow.subtract(Duration(days: daysAgo)),
   );
 
@@ -270,6 +296,7 @@ Future<void> addDemoData(LearningStore store) async {
       ['python', 'basics'],
       0,
       favourite: true,
+      topicId: 'functions',
     ),
     note(
       'Two pointers',
@@ -307,6 +334,31 @@ Future<void> addDemoData(LearningStore store) async {
       kind: AttachmentKind.file,
       name: 'Python cheat sheet.pdf',
       size: 842000,
+    ),
+    Attachment(
+      ownerId: 'functions',
+      kind: AttachmentKind.code,
+      name: 'greet.py',
+      language: 'Python',
+      code:
+          '# Default values and keyword arguments\n'
+          'def greet(name="friend", *, polite=True):\n'
+          '    word = "Hello" if polite else "Hey"\n'
+          '    return f"{word}, {name}!"\n\n'
+          'print(greet())\n'
+          'print(greet("Asha", polite=False))\n',
+    ),
+    Attachment(
+      ownerId: 'functions',
+      kind: AttachmentKind.file,
+      name: 'Notebook page 12.jpg',
+      size: 1240000,
+    ),
+    Attachment(
+      ownerId: 'functions',
+      kind: AttachmentKind.file,
+      name: 'Functions chapter.pdf',
+      size: 684000,
     ),
   ]);
 

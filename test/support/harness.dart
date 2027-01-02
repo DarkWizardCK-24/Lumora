@@ -72,6 +72,14 @@ extension AppTester on WidgetTester {
     await settle();
   }
 
+  /// Scrolls to [finder], taps it and waits.
+  Future<void> tapOn(Finder finder) async {
+    await ensureVisible(finder);
+    await settle();
+    await tap(finder);
+    await settle();
+  }
+
   /// Removes the app, which also stops its reminder timer.
   Future<void> closeApp() async {
     await pumpWidget(const SizedBox());

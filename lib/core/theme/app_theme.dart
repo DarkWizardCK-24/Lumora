@@ -97,7 +97,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: c.canvas,
         selectedColor: Color.alphaBlend(
-          c.fill.withValues(alpha: isDark ? 0.24 : palette.tint),
+          c.fill.withValues(alpha: isDark ? 0.24 : palette.tint + 0.04),
           c.canvas,
         ),
         side: BorderSide(color: c.line),

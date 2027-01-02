@@ -4,6 +4,7 @@ import 'note_editor.dart';
 enum NoteFilter {
   all('All'),
   favourites('Favourites'),
+  topics('Topics'),
   days('Day notes'),
   archive('Archive');
 
@@ -37,6 +38,7 @@ class _NotesScreenState extends State<NotesScreen> {
       final inFilter = switch (_filter) {
         NoteFilter.all => !n.archived,
         NoteFilter.favourites => n.favourite && !n.archived,
+        NoteFilter.topics => n.topicId != null && !n.archived,
         NoteFilter.days => n.dayKey != null && !n.archived,
         NoteFilter.archive => n.archived,
       };
@@ -218,7 +220,11 @@ class _NoteCard extends StatelessWidget {
               ),
             ),
             if (note.favourite)
-              Icon(Icons.star_rounded, size: 16, color: context.colors.warning),
+              Icon(
+                Icons.star_rounded,
+                size: 16,
+                color: context.colors.highlight,
+              ),
           ],
         ),
         if (note.body.trim().isNotEmpty)

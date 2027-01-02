@@ -3,6 +3,7 @@ import '../providers/learning_store.dart';
 import '../utils/clock.dart';
 import '../utils/dates.dart';
 import 'daily_goal_service.dart';
+import 'topic_service.dart';
 
 enum TargetHealth {
   done('Finished'),
@@ -68,10 +69,6 @@ extension TargetService on LearningStore {
   List<Target> targetsOn(DateTime day) =>
       activeTargets.where((t) => t.runsOn(day)).toList();
 
-  List<Milestone> milestonesOf(Target target) =>
-      milestones.all.where((m) => m.targetId == target.id).toList()
-        ..sort((a, b) => a.due.compareTo(b.due));
-
   int minutesFor(Target target) =>
       bookings.all
           .where((b) => b.isDone && b.targetId == target.id)
@@ -88,21 +85,24 @@ extension TargetService on LearningStore {
           .where((l) => l.targetId == target.id && l.date.isSameDay(day))
           .fold(0, (sum, l) => sum + l.minutes);
 
-  /// The average of whatever the target uses: milestones, daily targets,
-  /// checklist and hours.
+  /// The share of topics covered. A target without topics uses the average of
+  /// its practice, checklist and hours.
   double progressOf(Target target) {
     if (target.isDone) return 1;
-    final steps = milestonesOf(target);
     final parts = [
-      if (steps.isNotEmpty)
-        steps.fold(0.0, (sum, m) => sum + m.progress) / steps.length,
-      ?dailyProgressOf(target),
-      if (target.checklist.isNotEmpty) target.checklist.fraction,
-      if (target.goalHours > 0)
-        (minutesFor(target) / (target.goalHours * 60)).clamp(0.0, 1.0),
+      for (final t in topics.all)
+        if (t.targetId == target.id) t.progress,
     ];
+    if (parts.isEmpty) parts.addAll(_otherProgress(target));
     return parts.isEmpty ? 0 : parts.reduce((a, b) => a + b) / parts.length;
   }
+
+  List<double> _otherProgress(Target target) => [
+    ?practiceProgressOf(target),
+    if (target.checklist.isNotEmpty) target.checklist.fraction,
+    if (target.goalHours > 0)
+      (minutesFor(target) / (target.goalHours * 60)).clamp(0.0, 1.0),
+  ];
 
   TargetForecast forecastOf(Target target) =>
       forecast(target, progressOf(target), Clock.today());
@@ -110,23 +110,14 @@ extension TargetService on LearningStore {
   Future<void> toggleTarget(Target target) =>
       targets.save(target..doneAt = target.isDone ? null : Clock.now());
 
-  Future<void> toggleMilestone(Milestone milestone) => milestones.save(
-    milestone..doneAt = milestone.isDone ? null : Clock.now(),
-  );
-
   List<Attachment> attachmentsOf(String ownerId) =>
       attachments.all.where((a) => a.ownerId == ownerId).toList();
 
-  Future<void> deleteMilestone(Milestone milestone) async {
-    await deleteAttachments(attachmentsOf(milestone.id));
-    await milestones.delete(milestone);
-  }
-
-  /// Removes the target with its milestones, daily targets and attachments. Bookings, logs
-  /// and tasks stay, because they are part of the learner's history.
+  /// Removes the target with its topics, practice and files. Notes, bookings,
+  /// logs and tasks stay, because they are part of the learner's history.
   Future<void> deleteTarget(Target target) async {
-    for (final milestone in milestonesOf(target)) {
-      await deleteMilestone(milestone);
+    for (final topic in topicsOf(target)) {
+      await deleteTopic(topic);
     }
     await dailyGoals.deleteAll(dailyGoalsOf(target));
     await deleteAttachments(attachmentsOf(target.id));

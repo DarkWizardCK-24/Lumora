@@ -1,20 +1,28 @@
-import '../../components/daily_goals.dart';
+import '../../components/day_topics.dart';
 import '../../components/target_card.dart';
 import '../../components/target_time.dart';
 import '../../components/upcoming.dart';
 import '../../flows/target_flow.dart';
 import '../../ui.dart';
 import 'target_detail.dart';
+import 'topic_detail.dart';
 
-/// All learning targets, or the details of the open one.
+/// All learning targets, or the open target or topic.
 class TargetsScreen extends StatelessWidget {
   const TargetsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LearningStore>();
-    final open = store.targets[context.watch<NavProvider>().detailId];
-    if (open != null) return TargetDetail(target: open);
+    final openId = context.watch<NavProvider>().detailId;
+    if (store.targets[openId] case final target?) {
+      return TargetDetail(key: ValueKey(openId), target: target);
+    }
+    if (store.topics[openId] case final topic?) {
+      if (store.targets[topic.targetId] case final target?) {
+        return TopicDetail(key: ValueKey(openId), topic: topic, target: target);
+      }
+    }
     final active = store.activeTargets, finished = store.finishedTargets;
     return AppPage(
       title: 'Targets',
@@ -31,25 +39,25 @@ class TargetsScreen extends StatelessWidget {
             icon: Icons.flag_rounded,
             title: 'No targets yet',
             message:
-                'A target is something to learn with a finish date. '
-                'Split it into milestones and Lumora forecasts the rest.',
+                'Pick something big to learn and a finish date. Split it into '
+                'topics and cover one or two a day.',
             action: 'Set a target',
             onAction: () => showTargetForm(context),
             steps: const [
               (
                 icon: Icons.flag_rounded,
-                title: 'Set the target',
-                text: 'Say what you want to learn and by when.',
+                title: 'Set a target and a date',
+                text: 'Say what you want to learn and when to finish.',
               ),
               (
-                icon: Icons.today_rounded,
-                title: 'Add small daily targets',
-                text: 'Repeat one step, or let Lumora spread a list over the days.',
+                icon: Icons.topic_rounded,
+                title: 'List the topics',
+                text: 'Lumora puts one or two on each day until then.',
               ),
               (
-                icon: Icons.insights_rounded,
-                title: 'See if you will make it',
-                text: 'A forecast compares your pace with the deadline.',
+                icon: Icons.edit_note_rounded,
+                title: 'Learn and keep everything',
+                text: 'Notes, code, files and a checklist for every topic.',
               ),
             ],
           ),
@@ -71,7 +79,7 @@ class TargetsScreen extends StatelessWidget {
             ),
             side: Stacked(
               children: [
-                DailyGoalsCard(day: Clock.today()),
+                DayTopicsCard(day: Clock.today()),
                 const UpcomingDeadlines(),
               ],
             ),

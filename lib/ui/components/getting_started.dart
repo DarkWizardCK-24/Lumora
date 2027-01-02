@@ -1,6 +1,5 @@
-import '../flows/booking_flow.dart';
-import '../flows/daily_goal_flow.dart';
 import '../flows/target_flow.dart';
+import '../flows/topic_flow.dart';
 import '../ui.dart';
 
 /// Three first steps for a new learner. Disappears once all are done.
@@ -9,36 +8,44 @@ class GettingStarted extends StatelessWidget {
 
   static bool isNeeded(LearningStore store) =>
       store.targets.length == 0 ||
-      store.dailyGoals.length == 0 ||
-      store.bookings.length == 0;
+      store.topics.length == 0 ||
+      !store.topics.all.any((t) => t.isDone);
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LearningStore>();
     final target = store.activeTargets.firstOrNull;
+    final next = store.activeTargets
+        .map(store.nextTopicOf)
+        .nonNulls
+        .firstOrNull;
     final steps = [
       (
         icon: Icons.flag_rounded,
         title: 'Set a learning target',
-        text: 'What to learn, and by when.',
+        text: 'What to learn, and the finish date.',
         done: store.targets.length > 0,
         onTap: () => showTargetForm(context),
       ),
       (
-        icon: Icons.today_rounded,
-        title: 'Add small daily targets',
-        text: 'One step a day keeps it easy.',
-        done: store.dailyGoals.length > 0,
+        icon: Icons.topic_rounded,
+        title: 'List its topics',
+        text: 'Lumora plans one or two a day.',
+        done: store.topics.length > 0,
         onTap: () => target == null
             ? showTargetForm(context)
-            : showDailyGoalForm(context, target),
+            : showTopicsForm(context, target),
       ),
       (
-        icon: Icons.event_available_rounded,
-        title: 'Book your first session',
-        text: 'Pick a time that suits you.',
-        done: store.bookings.length > 0,
-        onTap: () => showBookingForm(context, targetId: target?.id),
+        icon: Icons.edit_note_rounded,
+        title: 'Cover your first topic',
+        text: 'Add notes and code, then tick it.',
+        done: store.topics.all.any((t) => t.isDone),
+        onTap: () => next == null
+            ? target == null
+                  ? showTargetForm(context)
+                  : showTopicsForm(context, target)
+            : context.read<NavProvider>().open(AppSection.targets, next.id),
       ),
     ];
     return TitledCard(

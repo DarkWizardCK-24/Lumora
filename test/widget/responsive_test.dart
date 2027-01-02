@@ -15,16 +15,18 @@ void main() {
     'laptop': Size(1180, 760),
     'desktop': Size(1920, 1080),
   };
-  const details = {AppSection.targets: 'python', AppSection.flashcards: 'd1'};
+  const details = {
+    AppSection.targets: ['python', 'functions'],
+    AppSection.flashcards: ['d1'],
+  };
 
   Future<void> visitAll(WidgetTester tester) async {
     for (final section in AppSection.values) {
       await tester.goTo(section);
       expect(tester.takeException(), isNull, reason: section.name);
-      final detail = details[section];
-      if (detail != null) {
+      for (final detail in details[section] ?? const <String>[]) {
         await tester.goTo(section, detail);
-        expect(tester.takeException(), isNull, reason: '$section detail');
+        expect(tester.takeException(), isNull, reason: '$section $detail');
       }
     }
   }

@@ -21,7 +21,7 @@ class NavProvider extends ChangeNotifier {
 
   AppSection get section => _history.last.section;
 
-  /// The open target, note or deck.
+  /// The open target, topic, note or deck.
   String? get detailId => _history.last.detailId;
 
   bool get canGoBack => _history.length > 1;
@@ -38,6 +38,12 @@ class NavProvider extends ChangeNotifier {
   /// Opens something on top of the current page.
   void open(AppSection section, [String? detailId]) {
     _history.add((section: section, detailId: detailId));
+    notifyListeners();
+  }
+
+  /// Shows another item in place of the open one, so Back skips it.
+  void swap(String detailId) {
+    _history.last = (section: section, detailId: detailId);
     notifyListeners();
   }
 

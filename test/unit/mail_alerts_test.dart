@@ -106,12 +106,19 @@ void main() {
 
   test('results, deadlines and late targets', () async {
     final t = target(dueIn: 3);
-    final m = Milestone(targetId: t.id, title: 'Loops', due: today);
+    final topic = Topic(targetId: t.id, title: 'Loops', day: today);
     await store.targets.save(t);
-    await store.milestones.save(m);
-    expect(due(at(9)).where((k) => k == 'due').length, 2);
-    await store.toggleMilestone(m);
-    expect(due(at(10)), contains('milestoneDone'));
+    await store.topics.save(topic);
+    expect(due(at(9)).where((k) => k == 'due').length, 1);
+    final morning = store
+        .dueAlerts(at(9))
+        .firstWhere((a) => a.key.startsWith('morning'));
+    expect(morning.lines, ['Topic: Loops (Python <3)']);
+    await store.toggleTopic(topic);
+    // One mail per topic is a lot, so this alert starts switched off.
+    expect(due(at(10)), isNot(contains('topicDone')));
+    await store.updateSettings((s) => s.mail.alerts.add(MailAlert.topicDone));
+    expect(due(at(10)), contains('topicDone'));
     await store.toggleTarget(t);
     expect(due(at(10)), contains('targetDone'));
     // The app was closed: the news still arrives, but not a week later.

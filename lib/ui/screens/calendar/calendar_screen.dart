@@ -1,6 +1,6 @@
 import '../../components/attachments_panel.dart';
-import '../../components/daily_goals.dart';
 import '../../components/day_planner.dart';
+import '../../components/day_topics.dart';
 import '../../components/target_card.dart';
 import '../../flows/booking_flow.dart';
 import '../../flows/task_flow.dart';
@@ -148,7 +148,7 @@ class _DayPlan extends StatelessWidget {
                 Pill(status.label, color: context.dayColor(status)),
             ],
           ),
-          DailyGoalsCard(day: day),
+          DayTopicsCard(day: day),
           DayTimeline(day: day),
           DayTasks(day: day),
           DayChecklistCard(day: day),

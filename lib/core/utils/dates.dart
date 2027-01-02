@@ -45,6 +45,11 @@ abstract final class Fmt {
     _ => d.year == Clock.today().year ? day(d) : dayYear(d),
   };
 
+  /// [relativeDay] inside a sentence: "tomorrow", but "18 Jan".
+  static String inlineDay(DateTime d) => Clock.today().daysUntil(d).abs() <= 1
+      ? relativeDay(d).toLowerCase()
+      : relativeDay(d);
+
   /// Minutes as "45m", "2h" or "1h 30m".
   static String minutes(int total) {
     final h = total ~/ 60, m = total % 60;

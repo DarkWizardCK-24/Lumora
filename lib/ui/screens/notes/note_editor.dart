@@ -47,7 +47,7 @@ class NoteEditor extends StatelessWidget {
               ),
             Expanded(
               child: Text(
-                'Saved ${Fmt.relativeDay(note.updatedAt).toLowerCase()}',
+                'Saved ${Fmt.inlineDay(note.updatedAt)}',
                 style: context.text.labelSmall,
               ),
             ),
@@ -63,7 +63,7 @@ class NoteEditor extends StatelessWidget {
                   note.favourite
                       ? Icons.star_rounded
                       : Icons.star_border_rounded,
-                  color: note.favourite ? context.colors.warning : null,
+                  color: note.favourite ? context.colors.highlight : null,
                 ),
               ),
             ),
@@ -98,6 +98,20 @@ class NoteEditor extends StatelessWidget {
           onAdd: (tag) => save(() => note.tags.add(tag)),
           onRemove: (tag) => save(() => note.tags.remove(tag)),
         ),
+        if (store.topics[note.topicId] case final topic?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => nav.open(AppSection.targets, topic.id),
+              icon: const Icon(Icons.topic_rounded, size: 16),
+              label: Text(
+                'Open the topic',
+                style: context.text.labelMedium!.copyWith(
+                  color: context.accent,
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: 10),
         Expanded(
           child: AutosaveField(

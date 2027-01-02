@@ -1,4 +1,4 @@
-import '../../components/daily_goals.dart';
+import '../../components/day_topics.dart';
 import '../../ui.dart';
 
 /// Beside the list: today's score, the week ahead and open tasks per target.
@@ -65,7 +65,7 @@ class TaskOverview extends StatelessWidget {
             ),
           ],
         ),
-        DailyGoalsCard(day: today),
+        DayTopicsCard(day: today),
         if (perTarget.isNotEmpty)
           TitledCard(
             title: 'Open per target',

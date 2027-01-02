@@ -60,15 +60,17 @@ class GoalHero extends StatelessWidget {
     if (next != null) {
       return 'Next: ${next.title}, ${Fmt.timeOfDay(next.startMinute)}';
     }
-    final goal = store
-        .dailyGoalsToDo(today)
+    final topic = store.topicsToDo(today).where((t) => !t.isDone).firstOrNull;
+    if (topic != null) return 'Next: ${topic.title}';
+    final practice = store
+        .dailyGoalsOn(today)
         .where((g) => !g.isDoneOn(today))
         .firstOrNull;
-    if (goal != null) return 'Next: ${goal.title}';
+    if (practice != null) return 'Next: ${practice.title}';
     final task = store.tasksOn(today).where((t) => !t.isDone).firstOrNull;
     if (task != null) return 'Next: ${task.title}';
     return store.ticksOn(today).total == 0
-        ? 'Book something small to get going.'
+        ? 'Pick one small topic to get going.'
         : 'Everything planned for today is done.';
   }
 }

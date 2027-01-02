@@ -12,7 +12,7 @@ class AccentPalette {
     required this.fill,
     required this.mark,
     this.onFill = Colors.white,
-    this.tint = 0.14,
+    this.tint = 0.1,
   });
 
   /// Links, icons and other small accents on light backgrounds.
@@ -24,7 +24,7 @@ class AccentPalette {
   /// Buttons and selected items, with [onFill] on top.
   final Color fill, onFill;
 
-  /// Progress rings and chart bars.
+  /// Focus borders and chart bars. Progress itself is always green.
   final Color mark;
 
   /// How much of [fill] is mixed into the summary panels.
@@ -37,7 +37,7 @@ class AccentPalette {
       fill: Color(0xFFFFB824),
       onFill: Color(0xFF2B2313),
       mark: Color(0xFFEE9A0C),
-      tint: 0.36,
+      tint: 0.3,
     ),
     AccentTheme.indigo => const AccentPalette(
       primary: Color(0xFF4338CA),
@@ -89,6 +89,7 @@ class LumoraColors extends ThemeExtension<LumoraColors> {
     required this.warning,
     required this.danger,
     required this.info,
+    required this.highlight,
     required this.panel,
     required this.panelStrong,
     required this.fill,
@@ -96,48 +97,53 @@ class LumoraColors extends ThemeExtension<LumoraColors> {
     required this.mark,
   });
 
-  /// White pages with cards in warm ivory.
+  /// White pages and white cards with a fine cool outline.
   factory LumoraColors.light(AccentPalette accent) => LumoraColors(
     canvas: Colors.white,
-    surface: const Color(0xFFFFFDF6),
-    sunken: const Color(0xFFF9F1DD),
-    line: const Color(0xFFF1E6CC),
-    ink: const Color(0xFF2B2313),
-    inkSoft: const Color(0xFF6E6350),
+    surface: Colors.white,
+    sunken: const Color(0xFFEFF0F7),
+    line: const Color(0xFFE4E5F0),
+    ink: const Color(0xFF1E1B3A),
+    inkSoft: const Color(0xFF5D6078),
     success: const Color(0xFF047857),
-    partial: const Color(0xFF6B8E0B),
-    warning: const Color(0xFFC2410C),
+    partial: const Color(0xFFD97706),
+    warning: const Color(0xFFB45309),
     danger: const Color(0xFFBE123C),
     info: const Color(0xFF0369A1),
-    panel: const Color(0xFFFFF8E5),
-    panelStrong: Color.lerp(const Color(0xFFFFF8E5), accent.fill, accent.tint)!,
+    highlight: const Color(0xFFF59E0B),
+    panel: const Color(0xFFFAFAFF),
+    panelStrong: Color.lerp(Colors.white, accent.fill, accent.tint)!,
     fill: accent.fill,
     onFill: accent.onFill,
     mark: accent.mark,
   );
 
   factory LumoraColors.dark(AccentPalette accent) => LumoraColors(
-    canvas: const Color(0xFF15120B),
-    surface: const Color(0xFF1F1B12),
-    sunken: const Color(0xFF2E281B),
-    line: const Color(0xFF3B3424),
-    ink: const Color(0xFFFBF5E6),
-    inkSoft: const Color(0xFFB9AD94),
+    canvas: const Color(0xFF12121F),
+    surface: const Color(0xFF1C1C2E),
+    sunken: const Color(0xFF2A2A40),
+    line: const Color(0xFF34344C),
+    ink: const Color(0xFFEFEFFA),
+    inkSoft: const Color(0xFFA9A9C6),
     success: const Color(0xFF34D399),
-    partial: const Color(0xFFBEDB5A),
-    warning: const Color(0xFFFB923C),
+    partial: const Color(0xFFFBBF24),
+    warning: const Color(0xFFFBBF24),
     danger: const Color(0xFFFB7185),
     info: const Color(0xFF38BDF8),
-    panel: const Color(0xFF241F14),
-    panelStrong: Color.lerp(const Color(0xFF241F14), accent.primaryDark, 0.18)!,
+    highlight: const Color(0xFFFBBF24),
+    panel: const Color(0xFF1F1F33),
+    panelStrong: Color.lerp(const Color(0xFF1F1F33), accent.primaryDark, 0.16)!,
     fill: accent.primaryDark,
-    onFill: const Color(0xFF2B2313),
+    onFill: const Color(0xFF1B1A3A),
     mark: accent.primaryDark,
   );
 
   final Color canvas, surface, sunken, line;
   final Color ink, inkSoft;
   final Color success, partial, warning, danger, info;
+
+  /// A small warm accent: the streak, favourites and what is on right now.
+  final Color highlight;
 
   /// Ends of the soft gradient behind the menu and the summaries.
   final Color panel, panelStrong;

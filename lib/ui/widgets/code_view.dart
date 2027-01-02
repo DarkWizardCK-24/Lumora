@@ -11,14 +11,14 @@ class CodeView extends StatelessWidget {
   final String code;
   final String language;
 
-  static const _background = Color(0xFF262015);
+  static const _background = Color(0xFF1E1B3A);
 
   static Color _color(TokenKind kind) => switch (kind) {
-    TokenKind.plain => const Color(0xFFF6EFDF),
-    TokenKind.keyword => const Color(0xFFFFC04D),
+    TokenKind.plain => const Color(0xFFEDEBFF),
+    TokenKind.keyword => const Color(0xFFA5B4FC),
     TokenKind.string => const Color(0xFF8CE6B8),
-    TokenKind.comment => const Color(0xFFA89C83),
-    TokenKind.number => const Color(0xFF8FD0FF),
+    TokenKind.comment => const Color(0xFF9A98BD),
+    TokenKind.number => const Color(0xFFFFC978),
   };
 
   @override

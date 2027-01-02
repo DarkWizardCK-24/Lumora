@@ -10,8 +10,8 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-TOP, BOTTOM = (109, 76, 255), (45, 27, 130)
-MINT, MINT_DEEP, AMBER = (110, 243, 190), (38, 208, 150), (255, 201, 92)
+TOP, BOTTOM = (99, 91, 255), (49, 46, 129)
+MINT, MINT_DEEP, AMBER = (110, 243, 190), (38, 208, 150), (255, 190, 60)
 WHITE, PAGE = (255, 255, 255), (221, 214, 255)
 GRID = 1024
 WORK = 2048  # drawn large, then scaled down for smooth edges
@@ -153,7 +153,7 @@ def android(logo, full):
         f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n{layers}</adaptive-icon>\n',
     )
     write_text(f"{res}/values/colors.xml", '<resources>\n    <color name="launch_background">#FFFFFF</color>\n</resources>\n')
-    write_text(f"{res}/values-night/colors.xml", '<resources>\n    <color name="launch_background">#15120B</color>\n</resources>\n')
+    write_text(f"{res}/values-night/colors.xml", '<resources>\n    <color name="launch_background">#12121F</color>\n</resources>\n')
     for folder in ("drawable", "drawable-v21"):
         write_text(
             f"{res}/{folder}/launch_background.xml",

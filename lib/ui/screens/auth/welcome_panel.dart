@@ -5,8 +5,8 @@ class WelcomePanel extends StatelessWidget {
   const WelcomePanel({super.key});
 
   static const _steps = [
-    ('Set a target', 'What to learn, and by when.'),
-    ('Book the time', 'Put it on a day that suits you.'),
+    ('Set a target', 'What to learn, and the finish date.'),
+    ('Cover a topic a day', 'With notes, code and a checklist.'),
     ('Tick it off', 'Watch the days turn green.'),
   ];
 
@@ -50,16 +50,16 @@ class WelcomePanel extends StatelessWidget {
                             children: [
                               CircleAvatar(
                                 radius: 13,
-                                backgroundColor: c.fill,
+                                backgroundColor: c.success,
                                 child: Icon(
                                   Icons.check_rounded,
                                   size: 16,
-                                  color: c.onFill,
+                                  color: c.surface,
                                 ),
                               ),
                               if (i < _steps.length - 1)
                                 Expanded(
-                                  child: Container(width: 2, color: c.fill),
+                                  child: Container(width: 2, color: c.success),
                                 ),
                             ],
                           ),

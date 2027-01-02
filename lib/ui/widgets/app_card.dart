@@ -26,7 +26,7 @@ class AppCard extends StatefulWidget {
 }
 
 class _AppCardState extends State<AppCard> {
-  static const _shadow = Color(0xFF7A5410);
+  static const _shadow = Color(0xFF312E81);
 
   bool _hover = false;
   bool _pressed = false;

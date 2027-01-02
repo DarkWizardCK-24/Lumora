@@ -111,7 +111,7 @@ void main() {
     });
   });
 
-  test('target progress averages milestones, checklist and hours', () async {
+  test('without topics, progress averages checklist and hours', () async {
     final target = Target(
       title: 'x',
       start: today,
@@ -123,13 +123,12 @@ void main() {
       ],
     );
     await store.targets.save(target);
-    await store.milestones.save(
-      Milestone(targetId: target.id, title: 'm', due: today, doneAt: today),
-    );
     await store.bookings.save(
-      booking(today, status: BookingStatus.done)..targetId = target.id,
+      booking(today, status: BookingStatus.done)
+        ..targetId = target.id
+        ..duration = 15,
     );
-    expect(store.progressOf(target), closeTo((1 + 0.5 + 0.5) / 3, 1e-9));
+    expect(store.progressOf(target), closeTo((0.5 + 0.25) / 2, 1e-9));
   });
 
   test('deleting a target keeps the study history', () async {
@@ -137,7 +136,7 @@ void main() {
     final minutes = store.totalMinutes;
     await store.deleteTarget(store.targets['python']!);
     expect(store.totalMinutes, minutes);
-    expect(store.milestones.all, isEmpty);
+    expect(store.topics.all.where((t) => t.targetId == 'python'), isEmpty);
     expect(store.attachments.all, isEmpty);
     expect(store.bookings.all.where((b) => b.targetId == 'python'), isEmpty);
   });
@@ -184,14 +183,21 @@ void main() {
   });
 
   test('older settings get the new look once, later choices stay', () {
-    final old = AppSettings().toJson()
-      ..remove('design')
-      ..['accent'] = 'indigo';
-    final light = AppSettings.fromJson({...old, 'appearance': 'system'});
-    expect(light.accent, AccentTheme.amber);
+    AppSettings load(int? design, String accent, String appearance) =>
+        AppSettings.fromJson({
+          ...AppSettings().toJson()..remove('design'),
+          'design': ?design,
+          'accent': accent,
+          'appearance': appearance,
+        });
+    final light = load(null, 'indigo', 'system');
+    expect(light.accent, AccentTheme.indigo);
     expect(light.appearance, AppearanceMode.light);
-    final dark = AppSettings.fromJson({...old, 'appearance': 'dark'});
-    expect(dark.appearance, AppearanceMode.dark);
+    expect(load(null, 'indigo', 'dark').appearance, AppearanceMode.dark);
+    expect(load(2, 'amber', 'system').accent, AccentTheme.indigo);
+    expect(load(2, 'amber', 'system').appearance, AppearanceMode.system);
+    expect(load(2, 'purple', 'dark').accent, AccentTheme.purple);
+    expect(load(3, 'amber', 'light').accent, AccentTheme.amber);
     light
       ..accent = AccentTheme.green
       ..appearance = AppearanceMode.system;

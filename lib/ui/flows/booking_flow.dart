@@ -6,25 +6,34 @@ Future<void> showBookingForm(
   Booking? booking,
   DateTime? day,
   String? targetId,
+  String? title,
 }) => showPanel(
   context,
   title: booking == null ? 'Book learning' : 'Edit booking',
-  child: _BookingForm(booking: booking, day: day, targetId: targetId),
+  child: _BookingForm(
+    booking: booking,
+    day: day,
+    targetId: targetId,
+    title: title,
+  ),
 );
 
 class _BookingForm extends StatefulWidget {
-  const _BookingForm({this.booking, this.day, this.targetId});
+  const _BookingForm({this.booking, this.day, this.targetId, this.title});
 
   final Booking? booking;
   final DateTime? day;
   final String? targetId;
+  final String? title;
 
   @override
   State<_BookingForm> createState() => _BookingFormState();
 }
 
 class _BookingFormState extends State<_BookingForm> {
-  late final _title = TextEditingController(text: widget.booking?.title);
+  late final _title = TextEditingController(
+    text: widget.booking?.title ?? widget.title,
+  );
   late DateTime _date = widget.booking?.date ?? widget.day ?? Clock.today();
   late int _start = widget.booking?.startMinute ?? _suggestedStart();
   late int _duration = widget.booking?.duration ?? 45;
