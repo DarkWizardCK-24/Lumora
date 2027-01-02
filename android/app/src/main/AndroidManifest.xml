@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only used for mail alerts, when the learner turns them on. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
-        android:label="lumora"
+        android:label="Lumora"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

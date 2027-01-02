@@ -1,60 +1,61 @@
-import '../services/app_database.dart';
-import '../utils/date_format.dart';
+import '../utils/clock.dart';
+import '../utils/ids.dart';
+import 'entity.dart';
 
-class Note {
+class Note implements Entity {
   Note({
     String? id,
-    required this.title,
+    this.title = '',
     this.body = '',
-    this.subjectId,
-    this.topicId,
-    this.goalId,
-    this.sessionId,
-    this.problemId,
-    this.tags = '',
-    this.favorite = false,
+    List<String>? tags,
+    this.favourite = false,
     this.archived = false,
-    int? createdAt,
-    int? updatedAt,
-  })  : id = id ?? newId(),
-        createdAt = createdAt ?? nowMs(),
-        updatedAt = updatedAt ?? nowMs();
-  final String id;
-  String title, body, tags;
-  String? subjectId, topicId, goalId, sessionId, problemId;
-  bool favorite, archived;
-  int createdAt, updatedAt;
-  List<String> get tagList =>
-      tags.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    this.dayKey,
+    DateTime? updatedAt,
+  }) : id = id ?? newId(),
+       tags = tags ?? [],
+       updatedAt = updatedAt ?? Clock.now();
 
-  factory Note.fromMap(Map<String, Object?> m) => Note(
-        id: m['id'] as String,
-        title: m['title'] as String,
-        body: m['body'] as String,
-        subjectId: m['subject_id'] as String?,
-        topicId: m['topic_id'] as String?,
-        goalId: m['goal_id'] as String?,
-        sessionId: m['session_id'] as String?,
-        problemId: m['problem_id'] as String?,
-        tags: m['tags'] as String,
-        favorite: (m['favorite'] as int) == 1,
-        archived: (m['archived'] as int) == 1,
-        createdAt: m['created_at'] as int,
-        updatedAt: m['updated_at'] as int,
-      );
-  Map<String, Object?> toMap() => {
-        'id': id,
-        'title': title,
-        'body': body,
-        'subject_id': subjectId,
-        'topic_id': topicId,
-        'goal_id': goalId,
-        'session_id': sessionId,
-        'problem_id': problemId,
-        'tags': tags,
-        'favorite': favorite ? 1 : 0,
-        'archived': archived ? 1 : 0,
-        'created_at': createdAt,
-        'updated_at': nowMs(),
-      };
+  factory Note.fromJson(Json j) => Note(
+    id: j['id'],
+    title: j['title'] ?? '',
+    body: j['body'] ?? '',
+    tags: [...(j['tags'] as List? ?? const []).cast<String>()],
+    favourite: j['favourite'] ?? false,
+    archived: j['archived'] ?? false,
+    dayKey: j['dayKey'],
+    updatedAt: dateOrNull(j['updatedAt']),
+  );
+
+  @override
+  final String id;
+  String title;
+  String body;
+  final List<String> tags;
+  bool favourite;
+  bool archived;
+
+  /// Set when this is the note of a calendar day.
+  final String? dayKey;
+  DateTime updatedAt;
+
+  bool get isEmpty => title.trim().isEmpty && body.trim().isEmpty;
+
+  /// True when every word of [query] appears in the title, body or tags.
+  bool matches(String query) {
+    final text = '$title\n$body\n${tags.join(' ')}'.toLowerCase();
+    return query.toLowerCase().split(RegExp(r'\s+')).every(text.contains);
+  }
+
+  @override
+  Json toJson() => {
+    'id': id,
+    'title': title,
+    'body': body,
+    'tags': tags,
+    'favourite': favourite,
+    'archived': archived,
+    'dayKey': dayKey,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 }

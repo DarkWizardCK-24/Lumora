@@ -1,94 +1,68 @@
-import '../services/app_database.dart';
-import '../utils/date_format.dart';
+import '../utils/dates.dart';
+import '../utils/ids.dart';
+import 'entity.dart';
 
-/// How well the learner recalled a card. The index is stored in the review log.
-enum CardGrade {
-  again('Again'),
-  hard('Hard'),
-  good('Good'),
-  easy('Easy');
+class Deck implements Entity {
+  Deck({String? id, required this.name, this.colorIndex = 0})
+    : id = id ?? newId();
 
-  const CardGrade(this.label);
-  final String label;
+  factory Deck.fromJson(Json j) =>
+      Deck(id: j['id'], name: j['name'], colorIndex: j['colorIndex'] ?? 0);
+
+  @override
+  final String id;
+  String name;
+  int colorIndex;
+
+  @override
+  Json toJson() => {'id': id, 'name': name, 'colorIndex': colorIndex};
 }
 
-class Flashcard {
+/// A card with its SM-2 scheduling state.
+class Flashcard implements Entity {
   Flashcard({
     String? id,
-    required this.deck,
-    this.subjectId,
-    this.topicId,
+    required this.deckId,
     required this.front,
     required this.back,
+    required this.due,
     this.ease = 2.5,
-    this.intervalDays = 0,
-    this.reps = 0,
-    this.lapses = 0,
-    DateTime? due,
-    this.lastReviewed,
-    int? createdAt,
-    int? updatedAt,
-  })  : id = id ?? newId(),
-        due = due ?? dayOnly(DateTime.now()),
-        createdAt = createdAt ?? nowMs(),
-        updatedAt = updatedAt ?? nowMs();
+    this.interval = 0,
+    this.repetitions = 0,
+  }) : id = id ?? newId();
 
+  factory Flashcard.fromJson(Json j) => Flashcard(
+    id: j['id'],
+    deckId: j['deckId'],
+    front: j['front'],
+    back: j['back'],
+    due: parseDay(j['due']),
+    ease: (j['ease'] as num).toDouble(),
+    interval: j['interval'] ?? 0,
+    repetitions: j['repetitions'] ?? 0,
+  );
+
+  @override
   final String id;
-  String deck, front, back;
-  String? subjectId, topicId;
-  double ease;
-  int intervalDays, reps, lapses, createdAt, updatedAt;
+  final String deckId;
+  String front;
+  String back;
   DateTime due;
-  int? lastReviewed;
+  double ease;
 
-  bool get isNew => reps == 0 && lapses == 0 && lastReviewed == null;
-  bool isDue(DateTime today) => !due.isAfter(today);
+  /// Days until the next review.
+  int interval;
+  int repetitions;
 
-  factory Flashcard.fromMap(Map<String, Object?> m) => Flashcard(
-        id: m['id'] as String,
-        deck: m['deck'] as String,
-        subjectId: m['subject_id'] as String?,
-        topicId: m['topic_id'] as String?,
-        front: m['front'] as String,
-        back: m['back'] as String,
-        ease: (m['ease'] as num).toDouble(),
-        intervalDays: m['interval_days'] as int,
-        reps: m['reps'] as int,
-        lapses: m['lapses'] as int,
-        due: parseDate(m['due'] as String),
-        lastReviewed: m['last_reviewed'] as int?,
-        createdAt: m['created_at'] as int,
-        updatedAt: m['updated_at'] as int,
-      );
-
-  Map<String, Object?> toMap() => {
-        'id': id,
-        'deck': deck,
-        'subject_id': subjectId,
-        'topic_id': topicId,
-        'front': front,
-        'back': back,
-        'ease': ease,
-        'interval_days': intervalDays,
-        'reps': reps,
-        'lapses': lapses,
-        'due': dateKey(due),
-        'last_reviewed': lastReviewed,
-        'created_at': createdAt,
-        'updated_at': nowMs(),
-      };
-}
-
-class CardReview {
-  const CardReview(this.id, this.cardId, this.reviewedAt, this.grade);
-  final String id, cardId;
-  final int reviewedAt;
-  final CardGrade grade;
-
-  factory CardReview.fromMap(Map<String, Object?> m) => CardReview(
-        m['id'] as String,
-        m['card_id'] as String,
-        m['reviewed_at'] as int,
-        CardGrade.values[(m['grade'] as int).clamp(0, CardGrade.values.length - 1)],
-      );
+  @override
+  Json toJson() => {
+    'id': id,
+    'deckId': deckId,
+    'front': front,
+    'back': back,
+    'due': due.dayKey,
+    'ease': ease,
+    'interval': interval,
+    'repetitions': repetitions,
+  };
 }

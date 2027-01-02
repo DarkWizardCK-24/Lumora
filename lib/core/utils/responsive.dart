@@ -1,56 +1,25 @@
-import 'package:flutter/material.dart';
-import 'motion.dart';
+import 'package:material_ui/material_ui.dart';
 
-enum Layout { compact, medium, expanded }
+/// Window sizes the layout responds to.
+enum WindowSize {
+  /// Phones: bottom bar, one column.
+  compact,
 
-/// Layout is decided from available width, never from device names.
-class Responsive {
-  static const compactMax = 600.0;
-  static const mediumMax = 900.0;
+  /// Tablets and small windows: icon rail.
+  medium,
 
-  static Layout of(double width) => width < compactMax
-      ? Layout.compact
-      : width < mediumMax
-          ? Layout.medium
-          : Layout.expanded;
+  /// Laptops and desktops: full sidebar, two columns.
+  expanded;
 
-  static Layout ctx(BuildContext c) => of(MediaQuery.sizeOf(c).width);
-  static bool isCompact(BuildContext c) => ctx(c) == Layout.compact;
-
-  /// Number of columns for a card grid given the width of its container.
-  static int columns(double width, {double minTile = 240, int max = 4, int min = 1}) {
-    final n = (width / minTile).floor();
-    return n.clamp(min, max);
-  }
+  static WindowSize of(BuildContext context) =>
+      switch (MediaQuery.sizeOf(context).width) {
+        < 640 => compact,
+        < 1100 => medium,
+        _ => expanded,
+      };
 }
 
-/// Lays children out in equal-width columns that wrap, with no fixed heights
-/// so content can never clip. Use [minTile] to control when it reflows.
-class AdaptiveGrid extends StatelessWidget {
-  const AdaptiveGrid({
-    super.key,
-    required this.children,
-    this.minTile = 240,
-    this.maxColumns = 4,
-    this.minColumns = 1,
-    this.spacing = 14,
-  });
-  final List<Widget> children;
-  final double minTile, spacing;
-  final int maxColumns, minColumns;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final cols = Responsive.columns(c.maxWidth, minTile: minTile, max: maxColumns, min: minColumns);
-      final w = (c.maxWidth - spacing * (cols - 1)) / cols;
-      return Wrap(
-        spacing: spacing,
-        runSpacing: spacing,
-        children: [
-          for (var i = 0; i < children.length; i++) SizedBox(width: w, child: StaggerIn(index: i, child: children[i])),
-        ],
-      );
-    });
-  }
+extension ResponsiveContext on BuildContext {
+  WindowSize get windowSize => WindowSize.of(this);
+  bool get isCompact => windowSize == WindowSize.compact;
 }

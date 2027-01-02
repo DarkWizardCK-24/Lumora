@@ -46,14 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-
-# Lumora: never commit user data, backups or credentials
-*.db
-*.db-wal
-*.db-shm
-lumora-backup-*.json
-pre-restore-*.json
-google-services.json
-GoogleService-Info.plist
-firebase_options.dart
-.env

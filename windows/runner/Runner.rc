@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.aaibuzz" "\0"
-            VALUE "FileDescription", "lumora" "\0"
+            VALUE "CompanyName", "Aaibuzz" "\0"
+            VALUE "FileDescription", "Lumora" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "lumora" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.aaibuzz. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2027 Aaibuzz. All rights reserved." "\0"
             VALUE "OriginalFilename", "lumora.exe" "\0"
-            VALUE "ProductName", "lumora" "\0"
+            VALUE "ProductName", "Lumora" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

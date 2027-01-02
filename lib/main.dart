@@ -1,57 +1,37 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:logging/logging.dart';
-import 'package:window_manager/window_manager.dart';
-
-import 'core/providers/app_providers.dart';
-import 'core/providers/settings_provider.dart';
-import 'core/services/app_database.dart';
-import 'core/services/auth_service.dart';
+import 'core/data/hive_storage.dart';
+import 'core/providers/session_provider.dart';
 import 'ui/app.dart';
-import 'ui/auth_root.dart';
+import 'ui/ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Logger.root.level = kDebugMode ? Level.ALL : Level.INFO;
-  Logger.root.onRecord.listen((r) => debugPrint('[${r.level.name}] ${r.loggerName}: ${r.message}'));
-  FlutterError.onError = (d) {
-    Logger('flutter').severe(d.exceptionAsString(), d.exception, d.stack);
-    FlutterError.presentError(d);
-  };
-
-  if (!kIsWeb && Platform.isWindows) {
-    await windowManager.ensureInitialized();
-    const size = Size(1366, 820);
-    // LUMORA_WINDOW=WxH lets the screenshot script open the app at any size.
-    final env = Platform.environment['LUMORA_WINDOW']?.split('x');
-    final w = env != null && env.length == 2 ? Size(double.parse(env[0]), double.parse(env[1])) : size;
-    await windowManager.waitUntilReadyToShow(
-      WindowOptions(size: w, minimumSize: const Size(320, 480), center: true, title: 'Lumora'),
-      () async {
-        await windowManager.show();
-        await windowManager.focus();
-      },
-    );
+  try {
+    final session = await SessionProvider.open(await HiveStorage.open());
+    runApp(LumoraApp(session: session));
+  } catch (error) {
+    debugPrint('Opening the storage failed: $error');
+    runApp(const _StorageError());
   }
+}
 
-  // Developer shortcut: open a database file directly, without a login.
-  final devDb = Platform.environment['LUMORA_DB'];
-  if (devDb != null) {
-    final db = await AppDatabase.open(path: devDb);
-    final settings = await AppSettings.load(db);
-    runApp(ProviderScope(
-      overrides: [
-        dbProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(settings),
-      ],
-      child: const LumoraApp(),
-    ));
-    return;
-  }
+/// Shown when the data folder is locked, mostly by a second open window.
+class _StorageError extends StatelessWidget {
+  const _StorageError();
 
-  final auth = await AuthService.open();
-  runApp(AuthRoot(auth: auth));
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(AccentTheme.indigo),
+    home: const Scaffold(
+      body: Center(
+        child: EmptyState(
+          icon: Icons.lock_clock_rounded,
+          title: 'Lumora could not open its data',
+          message:
+              'It may already be open in another window. Close that one '
+              'and start Lumora again.',
+        ),
+      ),
+    ),
+  );
 }

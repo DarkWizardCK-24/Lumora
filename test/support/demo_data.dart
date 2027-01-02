@@ -1,204 +1,398 @@
-import 'dart:typed_data';
-import 'package:lumora/core/models/activity.dart';
-import 'package:lumora/core/models/attachment.dart';
-import 'package:lumora/core/models/coding_problem.dart';
-import 'package:lumora/core/models/enums.dart';
-import 'package:lumora/core/models/goal.dart';
-import 'package:lumora/core/models/milestone.dart';
-import 'package:lumora/core/models/note.dart';
-import 'package:lumora/core/models/study_session.dart';
-import 'package:lumora/core/utils/date_format.dart';
-import 'package:lumora/core/models/subject.dart';
-import 'package:lumora/core/models/topic.dart';
-import 'package:lumora/core/services/attachment_service.dart';
-import 'package:lumora/core/services/repository.dart';
+import 'package:lumora/ui/ui.dart';
 
-/// Test fixture: fills an empty database so layout tests can run with data.
-Future<void> seedDemoData(Repository repo) async {
-  if ((await repo.subjects()).isNotEmpty) return;
-  await _addSubjects(repo);
-  final subjects = {for (final s in await repo.subjects()) s.name: s};
-  final today = dayOnly(DateTime.now());
-  DateTime inDays(int d) => today.add(Duration(days: d));
+/// The fixed moment used by tests and screenshots: a Thursday morning.
+final demoNow = DateTime(2027, 1, 14, 10, 20);
 
-  final python = Goal(
-      title: 'Master Python fundamentals',
-      description: 'Loops, functions, OOP, files and exceptions.',
-      subjectId: subjects['Python']!.id,
-      deadline: inDays(24),
-      estimatedMinutes: 30 * 60,
-      remainingMinutes: 14 * 60,
-      priority: 3,
-      status: GoalStatus.inProgress,
-      startDate: inDays(-18),
-      tags: 'python,basics');
-  final dsa = Goal(
-      title: 'Solve 100 DSA problems',
-      subjectId: subjects['Data Structures & Algorithms']!.id,
-      deadline: inDays(12),
-      estimatedMinutes: 60 * 60,
-      remainingMinutes: 38 * 60,
-      priority: 2,
-      status: GoalStatus.inProgress,
-      startDate: inDays(-20),
-      tags: 'dsa,interview');
-  final sql = Goal(
-      title: 'SQL & database fundamentals',
-      subjectId: subjects['SQL & Databases']!.id,
-      deadline: inDays(45),
-      estimatedMinutes: 20 * 60,
-      priority: 2,
-      status: GoalStatus.notStarted,
-      startDate: inDays(-2));
-  final flutter = Goal(
-      title: 'Ship a Flutter portfolio app',
-      subjectId: subjects['Flutter']!.id,
-      estimatedMinutes: 40 * 60,
-      remainingMinutes: 40 * 60,
-      priority: 1,
-      status: GoalStatus.paused,
-      startDate: inDays(-30));
-  for (final g in [python, dsa, sql, flutter]) {
-    await repo.saveGoal(g);
-  }
+/// Fills [store] with a few weeks of believable learning.
+Future<void> addDemoData(LearningStore store) async {
+  final today = dateOnly(demoNow);
+  await store.updateSettings((s) {
+    s
+      ..dailyGoalMinutes = 120
+      ..appearance = AppearanceMode.light
+      ..mail.on = true
+      ..mail.host = MailProvider.gmail.host
+      ..mail.address = 'asha@example.com'
+      ..mail.password = 'demo'
+      ..mail.sendTo = 'asha@example.com'
+      ..remindersShown.addAll({'0': today.dayKey, '1': today.dayKey});
+  });
 
-  final pyTopics = await repo.topics(subjectId: subjects['Python']!.id);
-  for (var i = 0; i < pyTopics.length; i++) {
-    pyTopics[i]
-      ..goalId = python.id
-      ..status = i < 3 ? 'done' : 'todo';
-    await repo.saveTopic(pyTopics[i]);
-  }
-  await repo.saveMilestone(Milestone(goalId: python.id, title: 'Finish loops & functions', dueDate: inDays(-3), completedAt: nowMs() - 3 * 86400000));
-  await repo.saveMilestone(Milestone(goalId: python.id, title: 'Build a CLI project with OOP', dueDate: inDays(10), estimatedMinutes: 300));
-  await repo.saveMilestone(Milestone(goalId: dsa.id, title: 'Arrays & strings: 30 problems', dueDate: inDays(5), estimatedMinutes: 600));
-  await repo.saveMilestone(Milestone(goalId: dsa.id, title: 'Trees & graphs mock test', dueDate: inDays(11), estimatedMinutes: 240));
-
-  // Three weeks of study sessions.
-  final pattern = [75, 45, 0, 90, 60, 120, 30, 50, 80, 0, 65, 100, 40, 55, 70, 0, 85, 60, 95, 45, 35];
-  for (var i = 0; i < pattern.length; i++) {
-    final mins = pattern[i];
-    if (mins == 0) continue;
-    final day = inDays(-(pattern.length - 1 - i));
-    final start = DateTime(day.year, day.month, day.day, 18).millisecondsSinceEpoch;
-    final useDsa = i % 3 == 0;
-    await repo.saveSession(StudySession(
-      subjectId: (useDsa ? subjects['Data Structures & Algorithms'] : subjects['Python'])!.id,
-      goalId: (useDsa ? dsa : python).id,
-      type: useDsa ? SessionType.codingPractice : SessionType.learning,
-      startedAt: start,
-      endedAt: start + mins * 60000,
-      activeSeconds: mins * 60,
-      status: SessionStatus.completed,
-      notes: useDsa ? 'Two-pointer patterns' : 'Practised functions',
-    ));
-  }
-
-  const probs = [
-    ('Two Sum', 'LeetCode', 'Easy', ProblemResult.solved),
-    ('Valid Parentheses', 'LeetCode', 'Easy', ProblemResult.solved),
-    ('Merge Intervals', 'LeetCode', 'Medium', ProblemResult.needsRevision),
-    ('Longest Substring Without Repeating', 'LeetCode', 'Medium', ProblemResult.solved),
-    ('Word Ladder', 'LeetCode', 'Hard', ProblemResult.unsolved),
-    ('Binary Search', 'GeeksforGeeks', 'Easy', ProblemResult.solved),
+  List<CheckItem> steps(int done, List<String> texts) => [
+    for (final (i, t) in texts.indexed) CheckItem(text: t, done: i < done),
   ];
-  for (var i = 0; i < probs.length; i++) {
-    final p = probs[i];
-    await repo.saveProblem(CodingProblem(
-      title: p.$1,
-      platform: p.$2,
-      difficulty: p.$3,
-      result: p.$4,
-      attemptedAt: DateTime.now().subtract(Duration(days: i * 2)).millisecondsSinceEpoch,
-      minutes: 15 + i * 7,
-      subjectId: subjects['Data Structures & Algorithms']!.id,
-      revisionRequired: p.$4 == ProblemResult.needsRevision,
-    ));
-  }
 
-  await repo.saveNote(Note(
-      title: 'Python: list comprehensions',
-      body: '# List comprehensions\n\n- Faster and clearer than loops for simple maps\n- `[x*x for x in range(5)]`\n\n**Remember:** keep them readable.',
-      subjectId: subjects['Python']!.id,
-      tags: 'python,cheatsheet',
-      favorite: true));
-  await repo.saveNote(Note(title: 'Big-O quick reference', body: '- O(1) hash lookup\n- O(log n) binary search\n- O(n log n) sorting', tags: 'dsa'));
+  final python = Target(
+    id: 'python',
+    title: 'Finish Python basics',
+    why: 'So I can automate my reports at work',
+    start: today.plusDays(-24),
+    due: today.plusDays(21),
+    goalHours: 30,
+    checklist: steps(3, [
+      'Install Python and VS Code',
+      'Pick a course',
+      'Join a study group',
+      'Build a small project',
+    ]),
+  );
+  final dsa = Target(
+    id: 'dsa',
+    title: 'Solve 60 DSA problems',
+    start: today.plusDays(-30),
+    due: today.plusDays(12),
+    goalHours: 40,
+    colorIndex: 2,
+    checklist: steps(2, [
+      'Arrays',
+      'Strings',
+      'Linked lists',
+      'Trees',
+      'Graphs',
+    ]),
+  );
+  final spanish = Target(
+    id: 'spanish',
+    title: 'Hold a 10-minute chat in Spanish',
+    start: today.plusDays(-12),
+    due: today.plusDays(48),
+    goalHours: 12,
+    colorIndex: 3,
+    checklist: steps(1, ['Learn 200 words', 'Present tense', 'Find a partner']),
+  );
+  await store.targets.saveAll([python, dsa, spanish]);
 
-  final base = DateTime(today.year, today.month, today.day, 18);
-  for (final a in [
-    ('Learn: File handling', ActivityKind.study, 0, 45, false),
-    ('Practice: File handling', ActivityKind.practice, 0, 30, false),
-    ('Revise recent topics', ActivityKind.revision, 1, 20, false),
-    ('Learn: Exceptions', ActivityKind.study, 2, 45, false),
-    ('Assess: CLI project', ActivityKind.assessment, 5, 30, false),
-  ]) {
-    final start = base.add(Duration(days: a.$3));
-    await repo.saveActivity(Activity(
-      title: a.$1,
-      kind: a.$2,
-      goalId: python.id,
-      subjectId: subjects['Python']!.id,
-      plannedStart: start.millisecondsSinceEpoch,
-      plannedEnd: start.add(Duration(minutes: a.$4)).millisecondsSinceEpoch,
-      plannedMinutes: a.$4,
-      generated: true,
-    ));
-  }
+  await store.milestones.saveAll([
+    Milestone(
+      id: 'm1',
+      targetId: 'python',
+      title: 'Syntax and data types',
+      due: today.plusDays(-12),
+      doneAt: today.plusDays(-13),
+      checklist: steps(3, ['Variables', 'Lists and dicts', 'Loops']),
+    ),
+    Milestone(
+      id: 'm2',
+      targetId: 'python',
+      title: 'Functions and modules',
+      due: today.plusDays(3),
+      checklist: steps(3, [
+        'Arguments and defaults',
+        'Lambda functions',
+        'Import your own module',
+        'Write 5 practice programs',
+      ]),
+    ),
+    Milestone(
+      id: 'm3',
+      targetId: 'python',
+      title: 'Files and error handling',
+      due: today.plusDays(16),
+      checklist: steps(0, ['Read and write CSV', 'try, except, finally']),
+    ),
+  ]);
 
-  // A fortnight of past bookings so the calendar shows done, partly done and missed days.
-  Future<void> book(String title, int dayOffset, int minutes, {required bool done, Goal? goal}) async {
-    final start = DateTime(today.year, today.month, today.day, 19).add(Duration(days: dayOffset));
-    await repo.saveActivity(Activity(
-      title: title,
-      goalId: (goal ?? python).id,
-      plannedStart: start.millisecondsSinceEpoch,
-      plannedEnd: start.add(Duration(minutes: minutes)).millisecondsSinceEpoch,
-      plannedMinutes: minutes,
-      status: done ? 'done' : 'planned',
-    ));
-  }
+  await store.dailyGoals.saveAll([
+    DailyGoal(
+      targetId: 'python',
+      title: 'Write 20 lines of code',
+      from: today.plusDays(-20),
+      doneOn: {
+        for (var d = -20; d <= 0; d++)
+          if (d % 5 != 2) today.plusDays(d).dayKey,
+      },
+    ),
+    DailyGoal(
+      targetId: 'dsa',
+      title: 'Solve 2 problems',
+      from: today.plusDays(-20),
+      weekdays: [1, 2, 3, 4, 5],
+      doneOn: {for (var d = -20; d < 0; d += 2) today.plusDays(d).dayKey},
+    ),
+    DailyGoal(
+      targetId: 'spanish',
+      title: 'Learn 10 new words',
+      from: today.plusDays(-10),
+      doneOn: {for (var d = -10; d < 0; d++) today.plusDays(d).dayKey},
+    ),
+    for (final (day, title) in const [
+      (-1, 'Practise default arguments'),
+      (0, 'Import a module from another file'),
+      (1, 'Write a small CSV reader'),
+      (3, 'Handle a missing file'),
+      (5, 'Use try and except'),
+    ])
+      DailyGoal(
+        targetId: 'python',
+        title: title,
+        from: today.plusDays(day),
+        date: today.plusDays(day),
+        doneOn: day < 0 ? {today.plusDays(day).dayKey} : null,
+      ),
+  ]);
 
-  await book('Python: loops', -9, 60, done: true);
-  await book('Python: functions', -8, 60, done: true);
-  await book('DSA: arrays', -8, 45, done: true, goal: dsa);
-  await book('Python: files', -7, 60, done: false);
-  await book('DSA: two pointers', -6, 45, done: true, goal: dsa);
-  await book('Python: OOP', -5, 60, done: true);
-  await book('DSA: stacks', -5, 45, done: false, goal: dsa);
-  await book('Python: exceptions', -3, 60, done: true);
-  await book('DSA: binary search', -2, 45, done: false, goal: dsa);
-  await book('Python: modules', -1, 60, done: true);
-  await book('DSA: hash maps', 3, 45, done: false, goal: dsa);
-  await book('Python: OOP project', 4, 90, done: false);
+  Booking booking(
+    int day,
+    int hour,
+    int minute,
+    int length,
+    String title,
+    String? target, [
+    BookingStatus status = BookingStatus.done,
+  ]) => Booking(
+    title: title,
+    date: today.plusDays(day),
+    startMinute: hour * 60 + minute,
+    duration: length,
+    targetId: target,
+    status: status,
+    seriesId: title == 'Spanish vocabulary' ? 'vocab' : null,
+  );
 
-  // A milestone with a checklist and a program attached, plus a checklist and note for today.
-  final cli = (await repo.milestones(goalId: python.id)).firstWhere((m) => m.title.startsWith('Build a CLI'));
-  for (final (i, t) in ['Plan the commands', 'Write the Expense class', 'Save data to a file', 'Add tests'].indexed) {
-    await repo.saveChecklistItem(ChecklistItem(parentType: Parent.milestone, parentId: cli.id, text: t, done: i < 2, position: i));
-  }
-  const code = 'class Expense:\n    def __init__(self, name, amount):\n        self.name = name\n        self.amount = amount\n\n    def __str__(self):\n        return f"{self.name}: {self.amount}"\n';
-  final bytes = Uint8List.fromList(code.codeUnits);
-  await repo.saveAttachment(Attachment(
-      parentType: Parent.milestone, parentId: cli.id, kind: 'code', name: 'expense.py', language: 'Python', size: bytes.length, data: bytes));
-  final todayKey = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-  for (final (i, t) in ['Revise yesterday\'s notes', 'Solve 2 array problems', 'Log the session'].indexed) {
-    await repo.saveChecklistItem(ChecklistItem(parentType: Parent.day, parentId: todayKey, text: t, done: i == 0, position: i));
-  }
-  await repo.saveNote(Note(title: 'Notes · today', body: 'Loops finally clicked. Need more practice with nested ones.', tags: 'day-$todayKey'));
-}
+  const planned = BookingStatus.planned;
+  await store.bookings.saveAll([
+    for (var d = -30; d < 0; d++)
+      if (d % 7 != 4) ...[
+        booking(
+          d,
+          7,
+          30,
+          45 + (d * 17).abs() % 50,
+          d.isEven ? 'Python practice' : 'DSA problems',
+          d.isEven ? 'python' : 'dsa',
+          d == -11 ? planned : BookingStatus.done,
+        ),
+        if (d % 3 == 0)
+          booking(
+            d,
+            19,
+            0,
+            30,
+            'Spanish vocabulary',
+            'spanish',
+            d == -6 || d == -18 ? planned : BookingStatus.done,
+          ),
+      ],
+    booking(0, 7, 30, 45, 'Python: writing functions', 'python'),
+    booking(0, 9, 0, 30, 'Two-pointer problems', 'dsa'),
+    booking(0, 10, 0, 45, 'Python: modules and imports', 'python', planned),
+    booking(0, 19, 0, 30, 'Spanish vocabulary', 'spanish', planned),
+    for (var d = 1; d < 15; d++)
+      if (d % 7 != 4)
+        booking(
+          d,
+          7,
+          30,
+          60,
+          d.isEven ? 'Python practice' : 'DSA problems',
+          d.isEven ? 'python' : 'dsa',
+          planned,
+        ),
+  ]);
+  await store.studyLogs.save(
+    StudyLog(
+      title: 'Watched a talk on recursion',
+      date: today.plusDays(-10),
+      minutes: 40,
+      targetId: 'dsa',
+    ),
+  );
 
-Future<void> _addSubjects(Repository repo) async {
-  const defs = [
-    ('Python', 'Programming', 'code', 0xFF2563EB, ['Functions', 'OOP', 'File handling']),
-    ('Data Structures & Algorithms', 'Problem solving', 'psychology', 0xFF7C3AED, ['Arrays & strings', 'Trees', 'Graphs']),
-    ('SQL & Databases', 'Data', 'data', 0xFF0E7490, ['Joins', 'Indexes']),
-    ('Flutter', 'Mobile', 'phone', 0xFF0891B2, ['Widgets & layout', 'State management']),
-  ];
-  for (final (name, cat, icon, color, topics) in defs) {
-    final s = Subject(name: name, category: cat, icon: icon, color: color, targetHours: 20);
-    await repo.saveSubject(s);
-    for (final t in topics) {
-      await repo.saveTopic(Topic(subjectId: s.id, name: t, estimatedMinutes: 90));
-    }
-  }
+  await store.tasks.saveAll([
+    Task(
+      title: 'Submit Python quiz 3',
+      due: today,
+      priority: TaskPriority.high,
+      targetId: 'python',
+    ),
+    Task(
+      title: 'Revise linked list notes',
+      due: today,
+      targetId: 'dsa',
+      checklist: steps(1, [
+        'Singly linked',
+        'Doubly linked',
+        'Cycle detection',
+      ]),
+    ),
+    Task(title: 'Print the vocabulary sheet', due: today, doneAt: demoNow),
+    Task(
+      title: 'Book a speaking partner',
+      due: today.plusDays(2),
+      targetId: 'spanish',
+    ),
+    Task(
+      title: 'Read chapter 6: modules',
+      due: today.plusDays(4),
+      priority: TaskPriority.low,
+      targetId: 'python',
+    ),
+    Task(title: 'Find a good book on algorithms', priority: TaskPriority.low),
+  ]);
+  await store.dayChecklists.save(
+    DayChecklist(
+      id: today.dayKey,
+      checklist: steps(2, [
+        'Warm up with 5 flashcards',
+        'No phone while studying',
+        'Write down one thing I learned',
+      ]),
+    ),
+  );
+
+  Note note(
+    String title,
+    String body,
+    List<String> tags,
+    int daysAgo, {
+    bool favourite = false,
+    String? dayKey,
+  }) => Note(
+    title: title,
+    body: body,
+    tags: tags,
+    favourite: favourite,
+    dayKey: dayKey,
+    updatedAt: demoNow.subtract(Duration(days: daysAgo)),
+  );
+
+  await store.notes.saveAll([
+    note(
+      'Python functions',
+      'A function is a named block of code you can run again.\n\n'
+          'def greet(name="friend"):\n'
+          '    return f"Hello {name}"\n\n'
+          'Remember\n'
+          '- Default values are created once, so never use a list as default.\n'
+          '- *args collects extra positional values, **kwargs extra named ones.\n'
+          '- Return early to keep the code flat.\n\n'
+          'Next: write a module and import it from another file.',
+      ['python', 'basics'],
+      0,
+      favourite: true,
+    ),
+    note(
+      'Two pointers',
+      'Use when the array is sorted. Move the left pointer up when the sum is '
+          'too small and the right pointer down when it is too big.',
+      ['dsa'],
+      1,
+    ),
+    note(
+      'Ser and estar',
+      'Ser for what something is, estar for how it is or where it is.',
+      ['spanish', 'grammar'],
+      3,
+      favourite: true,
+    ),
+    note(
+      Fmt.longDay(today.plusDays(-1)),
+      'Slow start, but the last problem clicked after I drew it on paper.',
+      [],
+      1,
+      dayKey: today.plusDays(-1).dayKey,
+    ),
+  ]);
+
+  await store.attachments.saveAll([
+    Attachment(
+      ownerId: 'python',
+      kind: AttachmentKind.code,
+      name: 'word_count.py',
+      language: 'Python',
+      code: 'def word_count(text):\n    return len(text.split())\n',
+    ),
+    Attachment(
+      ownerId: 'python',
+      kind: AttachmentKind.file,
+      name: 'Python cheat sheet.pdf',
+      size: 842000,
+    ),
+  ]);
+
+  await store.problems.saveAll([
+    CodingProblem(
+      title: 'Two Sum',
+      platform: 'LeetCode',
+      minutes: 15,
+      date: today.plusDays(-1),
+      nextReview: today,
+      approach: 'Keep a map of value to index and look for the missing part.',
+      code:
+          'def two_sum(nums, target):\n'
+          '    seen = {}  # value -> index\n'
+          '    for i, n in enumerate(nums):\n'
+          '        if target - n in seen:\n'
+          '            return [seen[target - n], i]\n'
+          '        seen[n] = i\n',
+    ),
+    CodingProblem(
+      title: 'Longest Substring Without Repeats',
+      platform: 'LeetCode',
+      difficulty: Difficulty.medium,
+      result: SolveResult.withHelp,
+      minutes: 40,
+      date: today.plusDays(-3),
+      nextReview: today,
+    ),
+    CodingProblem(
+      title: 'Merge Intervals',
+      platform: 'LeetCode',
+      difficulty: Difficulty.medium,
+      minutes: 30,
+      date: today.plusDays(-5),
+      reviewStage: 1,
+      nextReview: today.plusDays(2),
+    ),
+    CodingProblem(
+      title: 'Trapping Rain Water',
+      platform: 'HackerRank',
+      difficulty: Difficulty.hard,
+      result: SolveResult.unsolved,
+      minutes: 60,
+      date: today.plusDays(-8),
+      nextReview: today.plusDays(1),
+    ),
+  ]);
+
+  await store.decks.saveAll([
+    Deck(id: 'd1', name: 'Python keywords'),
+    Deck(id: 'd2', name: 'Spanish: food', colorIndex: 3),
+    Deck(id: 'd3', name: 'Big-O of everything', colorIndex: 2),
+  ]);
+  await store.cards.saveAll([
+    for (final (i, (front, back)) in const [
+      ('What does yield do?', 'Turns a function into a generator.'),
+      ('When does finally run?', 'Always, with or without an error.'),
+      ('What is a lambda?', 'A small function without a name.'),
+    ].indexed)
+      Flashcard(
+        deckId: 'd1',
+        front: front,
+        back: back,
+        due: today.plusDays(i == 2 ? 4 : 0),
+        repetitions: i,
+        interval: i * 3,
+      ),
+    for (final (front, back) in const [
+      ('la manzana', 'the apple'),
+      ('el pan', 'the bread'),
+      ('la leche', 'the milk'),
+    ])
+      Flashcard(deckId: 'd2', front: front, back: back, due: today),
+    Flashcard(
+      deckId: 'd3',
+      front: 'Binary search',
+      back: 'O(log n)',
+      due: today.plusDays(6),
+    ),
+  ]);
+
+  await store.reviews.save(
+    WeeklyReview(
+      id: today.startOfWeek.dayKey,
+      wins: 'Studied every day before work.',
+      improve: 'Move Spanish to the morning, evenings are too busy.',
+    ),
+  );
 }

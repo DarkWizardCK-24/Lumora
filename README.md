@@ -1,128 +1,99 @@
-<p align="center">
-  <img src="assets/branding/logo.png" alt="Lumora logo" width="120" />
-</p>
+<p align="center"><img src="docs/branding/logo.png" alt="Lumora logo" width="140"></p>
 
 <h1 align="center">Lumora</h1>
-<p align="center">
-  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white" />
-  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" />
-  <img alt="Windows" src="https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white" />
-  <img alt="Android" src="https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white" />
-</p>
-<p align="center"><b>A calendar-first learning planner</b><br/>
-Set a target, book your learning on the calendar, tick it off, and watch each day turn green.</p>
 
-<p align="center">
-  <img src="docs/thumbnails/lumora-thumb-2-devices.png" alt="Lumora on desktop and phone" width="90%" />
-</p>
+<p align="center"><b>Plan it. Learn it. Tick it off.</b><br>
+An offline learning planner for Android, iOS, Windows, macOS and the web.</p>
 
----
+![Lumora banner](docs/branding/banner.png)
 
 ## About
 
-Lumora answers three everyday questions for anyone learning something big (a language, Python, DSA, an exam):
+Lumora helps anyone who is learning something big, such as a language, a programming skill or an exam subject. It answers three everyday questions: **what do I learn today, did I do it, and will I make my deadline?**
 
-*What should I learn today? Did I actually do it? Am I on track for my deadline?*
+Everything works without the internet, and your data stays on your device. Only the optional mail alerts go online.
 
-Everything lives **on your device**, encrypted behind your account. There is no cloud, no sign-up with a server and nothing needs the internet.
+**The logo** tells the same story: an open book for learning, a ring that fills up like your daily goal, and a tick for every session you finish.
+
+![Lumora on a laptop and a phone](docs/thumbnails/lumora-hero.png)
 
 ## How it works
 
-1. **Set a target** — what you want to learn and by when (for example "Finish Python basics by 30 Nov").
-2. **Book learning** — pick a day on the calendar, say what you will learn, for how long, and optionally repeat it (every day, weekdays, weekly).
-3. **Do it and tick it off** — start the study timer or just tick the booking. The calendar colours the day for you.
-4. **Break big steps down** — add milestones to a target. Give each a checklist, and attach the programs, files and notes you wrote while practising.
+1. **Set a target**, such as "Finish Python basics by 31 January".
+2. **Split it up** into milestones and small daily targets.
+3. **Book the time** on a day that suits you, once or on repeat.
+4. **Tick it off** and watch the calendar turn green.
 
-## Screenshots
+## On your phone
 
-### Desktop
+![Today, Calendar, Target and Tasks on phones](docs/mockups/phones-plan.png)
 
-| Today | Calendar |
+![Notes, Progress, Coding and dark mode on phones](docs/mockups/phones-learn.png)
+
+## On your desktop
+
+![Today on a laptop](docs/mockups/laptop-today.png)
+
+![Calendar on a laptop](docs/mockups/laptop-calendar.png)
+
+| Target with daily targets | Notes |
 |---|---|
-| ![Today](docs/screenshots/desktop-today.png) | ![Calendar](docs/screenshots/desktop-calendar.png) |
-
-| Targets | Notes |
-|---|---|
-| ![Targets](docs/screenshots/desktop-targets.png) | ![Notes](docs/screenshots/desktop-notes.png) |
-
-| Study timer | Progress |
-|---|---|
-| ![Study timer](docs/screenshots/desktop-study-timer.png) | ![Progress](docs/screenshots/desktop-progress.png) |
-
-### Mobile
-
-<p align="center">
-  <img src="docs/screenshots/mobile-today.png" width="19%" />
-  <img src="docs/screenshots/mobile-calendar.png" width="19%" />
-  <img src="docs/screenshots/mobile-targets.png" width="19%" />
-  <img src="docs/screenshots/mobile-notes.png" width="19%" />
-  <img src="docs/screenshots/mobile-more.png" width="19%" />
-</p>
+| ![Target](docs/screenshots/desktop-target-detail.png) | ![Notes](docs/screenshots/desktop-notes.png) |
+| **Progress** | **Dark mode** |
+| ![Progress](docs/screenshots/desktop-progress.png) | ![Dark mode](docs/screenshots/desktop-today-dark.png) |
+| **All targets** | **Mail alerts** |
+| ![Targets](docs/screenshots/desktop-targets.png) | ![Settings with mail alerts](docs/screenshots/desktop-settings.png) |
 
 ## Features
 
-The menu has five items: **Today, Calendar, Targets, Notes, Settings**. Everything else sits one tap away under "More tools".
+### Plan your learning
 
-| Area | What you get |
-|---|---|
-| **Today** | A greeting with a progress ring for your daily goal, four colour-coded cards (today's minutes, this week's hours, streak, active targets) that open the calendar or targets, today's bookings with tick boxes, and your targets with progress. |
-| **Calendar** | One month grid. Each day is coloured: **green** all done, **amber** partly done, **red** missed, **indigo** booked, **blue** studied. A bar under each day shows every target that is running, from the day you added it to its due date, with a flag on the due date. Tap a day to book, tick off, set a target, write a note and see the targets running that day. |
-| **Book a learning** | What, when, how long, which target, and an optional repeat (every day for a week, weekdays for 4 weeks, weekly for 8 weeks). Move to tomorrow, skip, edit or delete. |
-| **Targets** | What you want to learn and a finish date, with a forecast of whether you are on track. Each target has its own checklist and attachments, and its milestones. |
-| **Milestones** | Checkpoints inside a target. Each one has a **checklist** with a progress bar, plus **programs, files and notes** attached to it. A new milestone opens straight away so you can fill it in. |
-| **Checklists** | On every milestone, target and calendar day. Type a step and press Enter; tick it off; swipe to delete. |
-| **Attachments and logs** | Attach files (up to 8 MB each), write or paste a program, or link a note. Preview code with syntax colours, save a copy back out. Also available per calendar day for logs and data. Stored inside the encrypted database. |
-| **Day notes** | A free-text note per calendar day that saves as you type and also appears in the Notes tab. |
-| **Notes** | Markdown-style notes with autosave, favourites, archive, tags and instant search. |
-| **Study timer** | Start, pause, resume and stop. Sessions survive restarts. Add past sessions by hand. A distraction-free Focus mode with Pomodoro blocks. |
-| **Coding practice** | Log problems with platform, difficulty, result, time, approach and code, with a revision queue. |
-| **Flashcards** | Spaced repetition (SM-2) decks, fully offline. |
-| **Progress** | Hours per day, planned vs actual, streaks, and a weekly review. |
-| **Account** | Email and password, a one-time recovery key, a short lock-out after repeated wrong passwords, and per-account encrypted data. |
+- **Today:** a daily goal ring, this week's hours, your streak and active targets. A week strip shows a small ring for each day.
+- **Daily planner:** the day's bookings on a timeline. Tick each one off, and add the day's tasks and checklist beside it.
+- **Daily targets:** the small steps for today from all your learning targets in one list. A missed step stays until you tick it or move it.
+- **Calendar:** days coloured as done, partly done, missed, booked or studied. Markers show due tasks and notes, and bars show up to three running targets. A summary adds up the month.
+- **Book learning:** choose the topic, time, length and target. Repeat it daily, on weekdays or weekly. Move it to tomorrow, skip, edit or delete it.
+- **Tasks:** a to-do list grouped into overdue, today, upcoming and no date, with priorities and steps. Type a task and press Enter to add it.
 
-## Design
+### Reach your goals
 
-**Typography** — [Manrope](https://fonts.google.com/specimen/Manrope) in weights 400, 500, 600 and 700.
+- **Targets:** learning goals with a start, a finish date and optional study hours. A forecast tells you whether you are on track at your pace so far.
+- **Daily targets inside a target:** repeat a step on the weekdays you choose, set it for one day, or write a list and let Lumora spread it until the deadline.
+- **Milestones:** checkpoints on a timeline, each with a date, a checklist and a progress bar.
+- **Checklists:** on targets, milestones, tasks and calendar days.
+- **Attachments:** files up to 8 MB, programs with syntax colours, and linked notes.
 
-**Colour** — indigo and royal blue, with soft shadows and rounded cards. KPI cards use a different hue each so they are easy to tell apart.
+### Remember what you learn
 
-| Token | Colour | Hex |
-|---|---|---|
-| Indigo (brand) | ![](https://img.shields.io/badge/-%20%20%20%20-4F46E5) | `#4F46E5` |
-| Royal blue | ![](https://img.shields.io/badge/-%20%20%20%20-4169E1) | `#4169E1` |
-| Background | ![](https://img.shields.io/badge/-%20%20%20%20-F4F6FF) | `#F4F6FF` |
-| Ink | ![](https://img.shields.io/badge/-%20%20%20%20-111A3E) | `#111A3E` |
-| Done | ![](https://img.shields.io/badge/-%20%20%20%20-059669) | `#059669` |
-| Partly done | ![](https://img.shields.io/badge/-%20%20%20%20-F59E0B) | `#F59E0B` |
-| Missed | ![](https://img.shields.io/badge/-%20%20%20%20-DC2626) | `#DC2626` |
+- **Notes:** they save as you type, with tags, favourites, an archive and instant search. Every calendar day can have its own note.
+- **Flashcards:** decks with spaced repetition (SM-2), so a card returns shortly before you would forget it.
+- **Coding practice:** log problems with difficulty, result, time, approach and code. A revision queue brings them back after 1, 3, 7, 14 and 30 days.
 
-**Interaction** — numbers count up, cards lift on hover and press, sections slide in, and pages fade between tabs.
+### See your progress
 
-## Run and build
+- **Hours per day:** booked against studied time, week by week.
+- **Streaks and activity map:** your current and longest streak, and a square for every day.
+- **Time per target:** where your hours really went.
+- **Weekly review:** what went well, and what to change next week.
 
-```bash
-flutter pub get
-flutter run -d windows          # or: flutter run -d <android device>
-flutter build windows --release # output: build/windows/x64/runner/Release/
-flutter test
-```
+### Easy to use
 
-Ship the whole `Release` folder, not just `lumora.exe`.
+- **Fits every screen:** a bottom bar on phones, an icon menu on tablets and a full sidebar on desktops.
+- **Your look:** indigo, purple or green, in light or dark mode.
+- **Smooth animations**, which switch off when your device asks for reduced motion.
+- **Undo** for deleted bookings, tasks, cards and problems.
 
-## Regenerating the screenshots
+### Reminders and mail alerts
 
-```bash
-flutter build windows --debug
-powershell -File tool/capture_screenshots.ps1   # builds a demo database and captures every page
-python tool/make_thumbnails.py                  # promo images in docs/thumbnails (needs Pillow)
-```
+- **Two reminders a day**, at times you choose, show what is left for your goal while the app is open.
+- **Mail alerts** are optional and come from your own mailbox: Gmail, Yahoo, iCloud, Zoho or any other mail service with an app password.
+- **You choose what triggers a mail:** the morning plan, the evening check, a completed day, a reached milestone, a finished target, a close deadline, a target that runs late, and a weekly summary.
+- **Good to know:** mails are sent while Lumora is open. If it was closed, results and the weekly summary follow at the next start. Browsers cannot send mail, so alerts need the Android, iOS, Windows or macOS app.
 
-The capture script briefly takes over the screen while it opens each page.
+### Account and privacy
 
-## Project docs
-
-[SIMPLE_GUIDE.md](SIMPLE_GUIDE.md) (plain-language tour) · [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [RESPONSIVE_DESIGN.md](RESPONSIVE_DESIGN.md) · [TESTING.md](TESTING.md)
-
-## License
-
-All rights reserved. See [LICENSE](LICENSE).
+- **Local account:** sign in with an email and password. There is no Lumora server.
+- **Encrypted data:** every account has its own encrypted notes, plans, files and mail password. Only the name and email for the sign-in page are stored in plain text.
+- **Recovery key:** shown once when you sign up. It is the only way back in after a forgotten password.
+- **Lock-out:** five wrong passwords lock the account for 30 seconds, then longer each time.
+- **No cloud copy:** if the device is lost, or the browser's site data is cleared, the data is gone.
