@@ -27,11 +27,11 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 22,
-                      backgroundColor: context.colors.deep,
+                      backgroundColor: context.colors.fill,
                       child: Text(
                         (account?.name ?? '?').characters.first.toUpperCase(),
                         style: context.text.titleMedium!.copyWith(
-                          color: Colors.white,
+                          color: context.colors.onFill,
                         ),
                       ),
                     ),
@@ -85,7 +85,7 @@ class SettingsScreen extends StatelessWidget {
                           for (final a in AccentTheme.values)
                             ChoiceChip(
                               avatar: CircleAvatar(
-                                backgroundColor: AccentPalette.of(a).primary,
+                                backgroundColor: AccentPalette.of(a).fill,
                               ),
                               label: Text(a.label),
                               selected: a == settings.accent,

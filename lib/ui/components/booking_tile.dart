@@ -104,7 +104,7 @@ class BookingTile extends StatelessWidget {
             ),
       child: AppCard(
         padding: const EdgeInsets.fromLTRB(12, 6, 2, 6),
-        borderColor: isNow ? context.accent : null,
+        borderColor: isNow ? context.colors.mark : null,
         onTap: () => showBookingForm(context, booking: booking),
         child: Row(
           children: [

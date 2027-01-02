@@ -31,20 +31,20 @@ class MailMessage {
   ].join('\n\n');
 
   String get html =>
-      '<div style="background:#f5f5fb;padding:24px;'
-      'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1b1a3a">'
+      '<div style="background:#ffffff;padding:24px;'
+      'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2b2313">'
       '<div style="max-width:520px;margin:0 auto">'
-      '<div style="background:#272367;color:#fff;border-radius:16px;'
+      '<div style="background:#ffb824;color:#2b2313;border-radius:16px;'
       'padding:18px 22px;font-size:20px;font-weight:600">Lumora</div>'
       '${sections.map(_sectionHtml).join()}'
-      '<p style="color:#5d5c7a;font-size:12px;text-align:center">'
+      '<p style="color:#6e6350;font-size:12px;text-align:center">'
       'Sent by Lumora on your own device. Change your alerts in Settings.</p>'
       '</div></div>';
 
   static String _sectionHtml(AlertSection s) =>
-      '<div style="background:#fff;border:1px solid #e0e0ee;'
+      '<div style="background:#fffdf6;border:1px solid #f1e6cc;'
       'border-radius:16px;padding:16px 22px;margin:12px 0">'
-      '<div style="font-size:16px;font-weight:600;color:#4338ca">'
+      '<div style="font-size:16px;font-weight:600;color:#9a5b00">'
       '${_escape(s.title)}</div>'
       '${s.lines.map((l) => '<p style="margin:8px 0;font-size:14px">${_escape(l)}</p>').join()}'
       '</div>';

@@ -5,6 +5,7 @@ enum AppearanceMode { system, light, dark }
 
 /// The accent a learner picks for the whole app.
 enum AccentTheme {
+  amber('Amber'),
   indigo('Indigo'),
   purple('Purple'),
   green('Green');
@@ -16,8 +17,8 @@ enum AccentTheme {
 /// Settings of one account. There is a single record per account.
 class AppSettings implements Entity {
   AppSettings({
-    this.appearance = AppearanceMode.system,
-    this.accent = AccentTheme.indigo,
+    this.appearance = AppearanceMode.light,
+    this.accent = AccentTheme.amber,
     this.dailyGoalMinutes = 60,
     this.remindersOn = true,
     List<int>? reminderTimes,
@@ -28,18 +29,27 @@ class AppSettings implements Entity {
        remindersShown = remindersShown ?? {};
 
   factory AppSettings.fromJson(Json j) => AppSettings(
-    appearance: enumByName(
-      AppearanceMode.values,
-      j['appearance'],
-      AppearanceMode.system,
-    ),
-    accent: enumByName(AccentTheme.values, j['accent'], AccentTheme.indigo),
+    appearance: _keepsLook(j) || j['appearance'] == AppearanceMode.dark.name
+        ? enumByName(
+            AppearanceMode.values,
+            j['appearance'],
+            AppearanceMode.light,
+          )
+        : AppearanceMode.light,
+    accent: _keepsLook(j)
+        ? enumByName(AccentTheme.values, j['accent'], AccentTheme.amber)
+        : AccentTheme.amber,
     dailyGoalMinutes: j['dailyGoalMinutes'] ?? 60,
     remindersOn: j['remindersOn'] ?? true,
     reminderTimes: (j['reminderTimes'] as List?)?.cast<int>().toList(),
     mail: j['mail'] == null ? null : MailSettings.fromJson(j['mail']),
     remindersShown: Map<String, String>.from(j['remindersShown'] ?? {}),
   );
+
+  /// Version of the design. Settings saved before it start with its colours.
+  static const _design = 2;
+
+  static bool _keepsLook(Json j) => j['design'] == _design;
 
   static const recordId = 'settings';
 
@@ -61,6 +71,7 @@ class AppSettings implements Entity {
 
   @override
   Json toJson() => {
+    'design': _design,
     'appearance': appearance.name,
     'accent': accent.name,
     'dailyGoalMinutes': dailyGoalMinutes,

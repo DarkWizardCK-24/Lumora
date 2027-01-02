@@ -28,8 +28,13 @@ class Sidebar extends StatelessWidget {
     width: wide ? 208 : 68,
     margin: const EdgeInsets.fromLTRB(10, 10, 0, 10),
     decoration: BoxDecoration(
-      color: context.colors.deep,
-      borderRadius: BorderRadius.circular(20),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [context.colors.surface, context.colors.panel],
+      ),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: context.colors.line),
     ),
     clipBehavior: Clip.antiAlias,
     child: Material(
@@ -49,9 +54,7 @@ class Sidebar extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(4, 6, 4, 18),
                     child: Align(
                       alignment: wide ? Alignment.centerLeft : Alignment.center,
-                      child: FittedBox(
-                        child: LumoraLogo(color: Colors.white, markOnly: !wide),
-                      ),
+                      child: FittedBox(child: LumoraLogo(markOnly: !wide)),
                     ),
                   ),
                   for (final s in _main) _MenuItem(s, wide: wide),
@@ -60,7 +63,7 @@ class Sidebar extends StatelessWidget {
                       vertical: 8,
                       horizontal: 8,
                     ),
-                    child: Divider(color: Colors.white.withValues(alpha: 0.14)),
+                    child: const Divider(),
                   ),
                   for (final s in _practice) _MenuItem(s, wide: wide),
                   const Spacer(),
@@ -120,7 +123,7 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = selected ? Colors.white : Colors.white70;
+    final tone = selected ? context.colors.onFill : context.colors.inkSoft;
     final row = Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Semantics(
@@ -129,7 +132,7 @@ class _MenuRow extends StatelessWidget {
         label: wide ? null : label,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          hoverColor: Colors.white.withValues(alpha: 0.06),
+          hoverColor: context.colors.fill.withValues(alpha: 0.12),
           onTap: onTap,
           child: AnimatedContainer(
             duration: Motion.normal(context),
@@ -137,7 +140,7 @@ class _MenuRow extends StatelessWidget {
             width: wide ? null : 46,
             padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 0),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: selected ? 0.15 : 0),
+              color: context.colors.fill.withValues(alpha: selected ? 1 : 0),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -145,11 +148,7 @@ class _MenuRow extends StatelessWidget {
                   ? MainAxisAlignment.start
                   : MainAxisAlignment.center,
               children: [
-                Icon(
-                  icon,
-                  size: 19,
-                  color: selected ? context.colors.glow : tone,
-                ),
+                Icon(icon, size: 19, color: tone),
                 if (wide) ...[
                   const SizedBox(width: 12),
                   Flexible(

@@ -9,40 +9,53 @@ class AccentPalette {
   const AccentPalette({
     required this.primary,
     required this.primaryDark,
-    required this.deep,
-    required this.glow,
+    required this.fill,
+    required this.mark,
+    this.onFill = Colors.white,
+    this.tint = 0.14,
   });
 
-  /// Buttons and highlights on light backgrounds.
+  /// Links, icons and other small accents on light backgrounds.
   final Color primary;
 
   /// The same role on dark backgrounds.
   final Color primaryDark;
 
-  /// Sidebar and hero background.
-  final Color deep;
+  /// Buttons and selected items, with [onFill] on top.
+  final Color fill, onFill;
 
-  /// Progress arcs on top of [deep].
-  final Color glow;
+  /// Progress rings and chart bars.
+  final Color mark;
+
+  /// How much of [fill] is mixed into the summary panels.
+  final double tint;
 
   static AccentPalette of(AccentTheme theme) => switch (theme) {
+    AccentTheme.amber => const AccentPalette(
+      primary: Color(0xFF9A5B00),
+      primaryDark: Color(0xFFFFCB66),
+      fill: Color(0xFFFFB824),
+      onFill: Color(0xFF2B2313),
+      mark: Color(0xFFEE9A0C),
+      tint: 0.36,
+    ),
     AccentTheme.indigo => const AccentPalette(
       primary: Color(0xFF4338CA),
       primaryDark: Color(0xFFA5B4FC),
-      deep: Color(0xFF272367),
-      glow: Color(0xFF5EEAB5),
+      fill: Color(0xFF4338CA),
+      mark: Color(0xFF6366F1),
     ),
     AccentTheme.purple => const AccentPalette(
       primary: Color(0xFF7E22CE),
       primaryDark: Color(0xFFD8B4FE),
-      deep: Color(0xFF421A66),
-      glow: Color(0xFFFFC857),
+      fill: Color(0xFF7E22CE),
+      mark: Color(0xFF9F50E5),
     ),
     AccentTheme.green => const AccentPalette(
       primary: Color(0xFF047857),
       primaryDark: Color(0xFF6EE7B7),
-      deep: Color(0xFF0C4337),
-      glow: Color(0xFFFFD166),
+      fill: Color(0xFF047857),
+      mark: Color(0xFF10A074),
     ),
   };
 }
@@ -72,47 +85,63 @@ class LumoraColors extends ThemeExtension<LumoraColors> {
     required this.ink,
     required this.inkSoft,
     required this.success,
+    required this.partial,
     required this.warning,
     required this.danger,
     required this.info,
-    required this.deep,
-    required this.glow,
+    required this.panel,
+    required this.panelStrong,
+    required this.fill,
+    required this.onFill,
+    required this.mark,
   });
 
+  /// White pages with cards in warm ivory.
   factory LumoraColors.light(AccentPalette accent) => LumoraColors(
-    canvas: const Color(0xFFF5F5FB),
-    surface: Colors.white,
-    sunken: const Color(0xFFEEEEF7),
-    line: const Color(0xFFE0E0EE),
-    ink: const Color(0xFF1B1A3A),
-    inkSoft: const Color(0xFF5D5C7A),
+    canvas: Colors.white,
+    surface: const Color(0xFFFFFDF6),
+    sunken: const Color(0xFFF9F1DD),
+    line: const Color(0xFFF1E6CC),
+    ink: const Color(0xFF2B2313),
+    inkSoft: const Color(0xFF6E6350),
     success: const Color(0xFF047857),
-    warning: const Color(0xFFB45309),
+    partial: const Color(0xFF6B8E0B),
+    warning: const Color(0xFFC2410C),
     danger: const Color(0xFFBE123C),
     info: const Color(0xFF0369A1),
-    deep: accent.deep,
-    glow: accent.glow,
+    panel: const Color(0xFFFFF8E5),
+    panelStrong: Color.lerp(const Color(0xFFFFF8E5), accent.fill, accent.tint)!,
+    fill: accent.fill,
+    onFill: accent.onFill,
+    mark: accent.mark,
   );
 
   factory LumoraColors.dark(AccentPalette accent) => LumoraColors(
-    canvas: const Color(0xFF12121F),
-    surface: const Color(0xFF1C1C2E),
-    sunken: const Color(0xFF27273C),
-    line: const Color(0xFF34344C),
-    ink: const Color(0xFFEFEFFA),
-    inkSoft: const Color(0xFFA9A9C6),
+    canvas: const Color(0xFF15120B),
+    surface: const Color(0xFF1F1B12),
+    sunken: const Color(0xFF2E281B),
+    line: const Color(0xFF3B3424),
+    ink: const Color(0xFFFBF5E6),
+    inkSoft: const Color(0xFFB9AD94),
     success: const Color(0xFF34D399),
-    warning: const Color(0xFFFBBF24),
+    partial: const Color(0xFFBEDB5A),
+    warning: const Color(0xFFFB923C),
     danger: const Color(0xFFFB7185),
     info: const Color(0xFF38BDF8),
-    deep: accent.deep,
-    glow: accent.glow,
+    panel: const Color(0xFF241F14),
+    panelStrong: Color.lerp(const Color(0xFF241F14), accent.primaryDark, 0.18)!,
+    fill: accent.primaryDark,
+    onFill: const Color(0xFF2B2313),
+    mark: accent.primaryDark,
   );
 
   final Color canvas, surface, sunken, line;
   final Color ink, inkSoft;
-  final Color success, warning, danger, info;
-  final Color deep, glow;
+  final Color success, partial, warning, danger, info;
+
+  /// Ends of the soft gradient behind the menu and the summaries.
+  final Color panel, panelStrong;
+  final Color fill, onFill, mark;
 
   @override
   LumoraColors copyWith() => this;
@@ -129,9 +158,9 @@ extension ThemeContext on BuildContext {
 
   Color dayColor(DayStatus status) => switch (status) {
     DayStatus.done => colors.success,
-    DayStatus.partial => colors.warning,
+    DayStatus.partial => colors.partial,
     DayStatus.missed => colors.danger,
-    DayStatus.booked => accent,
+    DayStatus.booked => colors.mark,
     DayStatus.studied => colors.info,
     DayStatus.none => colors.inkSoft,
   };

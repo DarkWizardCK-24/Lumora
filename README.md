@@ -15,7 +15,7 @@ Everything works without the internet, and your data stays on your device. Only 
 
 **The logo** tells the same story: an open book for learning, a ring that fills up like your daily goal, and a tick for every session you finish.
 
-![Lumora on a laptop and a phone](docs/thumbnails/lumora-hero.png)
+![Lumora on a laptop and two phones](docs/thumbnails/lumora-hero.png)
 
 ## How it works
 
@@ -79,7 +79,7 @@ Everything works without the internet, and your data stays on your device. Only 
 ### Easy to use
 
 - **Fits every screen:** a bottom bar on phones, an icon menu on tablets and a full sidebar on desktops.
-- **Your look:** indigo, purple or green, in light or dark mode.
+- **Your look:** warm amber on white by default, or indigo, purple or green, in light or dark mode.
 - **Smooth animations**, which switch off when your device asks for reduced motion.
 - **Undo** for deleted bookings, tasks, cards and problems.
 

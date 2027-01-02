@@ -104,7 +104,7 @@ class _RevisionQueue extends StatelessWidget {
     final store = context.read<LearningStore>();
     return AppCard(
       padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-      borderColor: context.accent.withValues(alpha: 0.4),
+      borderColor: context.colors.mark,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

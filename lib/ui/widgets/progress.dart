@@ -33,7 +33,7 @@ class ProgressRing extends StatelessWidget {
       painter: _RingPainter(
         animated,
         stroke,
-        color ?? context.accent,
+        color ?? context.colors.mark,
         trackColor ?? context.colors.sunken,
       ),
       child: SizedBox.square(
@@ -98,7 +98,7 @@ class ProgressLine extends StatelessWidget {
       child: LinearProgressIndicator(
         value: animated,
         minHeight: height,
-        color: color ?? context.accent,
+        color: color ?? context.colors.mark,
         backgroundColor: context.colors.sunken,
       ),
     ),

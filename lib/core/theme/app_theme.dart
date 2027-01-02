@@ -6,7 +6,7 @@ import 'app_colors.dart';
 abstract final class AppTheme {
   static const fontFamily = 'Lexend';
   static const codeFont = 'JetBrains Mono';
-  static const radius = 14.0;
+  static const radius = 18.0;
 
   static ThemeData light(AccentTheme accent) {
     final palette = AccentPalette.of(accent);
@@ -31,7 +31,7 @@ abstract final class AppTheme {
           brightness: brightness,
         ).copyWith(
           primary: primary,
-          onPrimary: isDark ? palette.deep : Colors.white,
+          onPrimary: isDark ? c.onFill : Colors.white,
           surface: c.surface,
           onSurface: c.ink,
           onSurfaceVariant: c.inkSoft,
@@ -58,6 +58,8 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: c.line, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: c.fill,
+          foregroundColor: c.onFill,
           shape: shape,
           minimumSize: const Size(40, 40),
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -81,7 +83,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: isDark ? c.sunken : c.surface,
+        fillColor: isDark ? c.sunken : Colors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
@@ -90,11 +92,14 @@ abstract final class AppTheme {
         labelStyle: _style(14, FontWeight.w400, c.inkSoft),
         border: border(c.line),
         enabledBorder: border(c.line),
-        focusedBorder: border(primary, 2),
+        focusedBorder: border(c.mark, 2),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: c.surface,
-        selectedColor: primary.withValues(alpha: 0.16),
+        backgroundColor: c.canvas,
+        selectedColor: Color.alphaBlend(
+          c.fill.withValues(alpha: isDark ? 0.24 : palette.tint),
+          c.canvas,
+        ),
         side: BorderSide(color: c.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         labelStyle: _style(13, FontWeight.w500, c.ink),
@@ -109,7 +114,19 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
       ),
       popupMenuTheme: PopupMenuThemeData(color: c.surface, shape: shape),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onFill : c.inkSoft,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.fill : c.sunken,
+        ),
+      ),
       checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.fill : null,
+        ),
+        checkColor: WidgetStatePropertyAll(c.onFill),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         side: BorderSide(color: c.inkSoft, width: 1.6),
       ),

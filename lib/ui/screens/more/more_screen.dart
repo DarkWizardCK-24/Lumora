@@ -32,11 +32,11 @@ class MoreScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: context.colors.deep,
+                backgroundColor: context.colors.fill,
                 child: Text(
                   (account?.name ?? '?').characters.first.toUpperCase(),
                   style: context.text.titleMedium!.copyWith(
-                    color: Colors.white,
+                    color: context.colors.onFill,
                   ),
                 ),
               ),

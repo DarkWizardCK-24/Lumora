@@ -18,10 +18,7 @@ class ReminderBanner extends StatelessWidget {
           : Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
               child: AppCard(
-                color: Color.alphaBlend(
-                  context.accent.withValues(alpha: 0.08),
-                  context.colors.surface,
-                ),
+                color: context.colors.panel,
                 padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
                 child: Row(
                   children: [

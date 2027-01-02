@@ -26,6 +26,8 @@ class AppCard extends StatefulWidget {
 }
 
 class _AppCardState extends State<AppCard> {
+  static const _shadow = Color(0xFF7A5410);
+
   bool _hover = false;
   bool _pressed = false;
 
@@ -43,17 +45,14 @@ class _AppCardState extends State<AppCard> {
           color: widget.color ?? c.surface,
           borderRadius: radius,
           border: Border.all(
-            color: lifted
-                ? context.accent.withValues(alpha: 0.5)
-                : widget.borderColor ?? c.line,
+            color: lifted ? c.mark : widget.borderColor ?? c.line,
           ),
           boxShadow: [
-            if (lifted)
-              BoxShadow(
-                color: context.accent.withValues(alpha: 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
+            BoxShadow(
+              color: _shadow.withValues(alpha: lifted ? 0.16 : 0.05),
+              blurRadius: lifted ? 22 : 12,
+              offset: Offset(0, lifted ? 8 : 3),
+            ),
           ],
         ),
         child: Material(

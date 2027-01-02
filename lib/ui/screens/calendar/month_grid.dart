@@ -130,12 +130,14 @@ class _DayCell extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: status == DayStatus.none
-                          ? c.sunken.withValues(alpha: 0.5)
+                          ? c.canvas
                           : tone.withValues(alpha: 0.17),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         width: 1.8,
-                        color: isSelected ? context.accent : Colors.transparent,
+                        color: isSelected
+                            ? context.colors.mark
+                            : Colors.transparent,
                       ),
                     ),
                     child: _content(

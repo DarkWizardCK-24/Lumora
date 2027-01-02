@@ -152,8 +152,8 @@ def android(logo, full):
         f"{res}/mipmap-anydpi-v26/ic_launcher.xml",
         f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n{layers}</adaptive-icon>\n',
     )
-    write_text(f"{res}/values/colors.xml", '<resources>\n    <color name="launch_background">#F5F5FB</color>\n</resources>\n')
-    write_text(f"{res}/values-night/colors.xml", '<resources>\n    <color name="launch_background">#12121F</color>\n</resources>\n')
+    write_text(f"{res}/values/colors.xml", '<resources>\n    <color name="launch_background">#FFFFFF</color>\n</resources>\n')
+    write_text(f"{res}/values-night/colors.xml", '<resources>\n    <color name="launch_background">#15120B</color>\n</resources>\n')
     for folder in ("drawable", "drawable-v21"):
         write_text(
             f"{res}/{folder}/launch_background.xml",

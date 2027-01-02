@@ -51,7 +51,7 @@ class WeekChart extends StatelessWidget {
             runSpacing: 4,
             children: [
               _legend(context, _plannedColor(context), 'Booked', sum(planned)),
-              _legend(context, context.accent, 'Studied', sum(actual)),
+              _legend(context, context.colors.mark, 'Studied', sum(actual)),
             ],
           ),
           const SizedBox(height: 14),
@@ -79,7 +79,11 @@ class WeekChart extends StatelessWidget {
                                 _plannedColor(context),
                               ),
                               const SizedBox(width: 2),
-                              _bar(context, actual[i] / top, context.accent),
+                              _bar(
+                                context,
+                                actual[i] / top,
+                                context.colors.mark,
+                              ),
                             ],
                           ),
                         ),
@@ -111,7 +115,7 @@ class WeekChart extends StatelessWidget {
   }
 
   Color _plannedColor(BuildContext context) =>
-      context.accent.withValues(alpha: 0.28);
+      context.colors.mark.withValues(alpha: 0.3);
 
   Widget _bar(BuildContext context, double fraction, Color color) =>
       TweenAnimationBuilder<double>(

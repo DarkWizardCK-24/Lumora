@@ -51,12 +51,12 @@ class Pill extends StatelessWidget {
     final tone = Color.lerp(
       color ?? context.colors.inkSoft,
       isDark ? Colors.white : Colors.black,
-      isDark ? 0.4 : 0.18,
+      isDark ? 0.4 : 0.34,
     )!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
+        color: (color ?? tone).withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -91,11 +91,12 @@ class IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = color ?? context.accent;
+    final back = color ?? context.colors.fill;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.13),
+        color: back.withValues(alpha: color == null ? 0.22 : 0.13),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Icon(icon, size: size * 0.52, color: tone),

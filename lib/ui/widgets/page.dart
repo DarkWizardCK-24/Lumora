@@ -125,6 +125,10 @@ class PrimaryAction extends StatelessWidget {
   Widget build(BuildContext context) => context.isCompact
       ? IconButton.filled(
           tooltip: label,
+          style: IconButton.styleFrom(
+            backgroundColor: context.colors.fill,
+            foregroundColor: context.colors.onFill,
+          ),
           onPressed: onPressed,
           icon: Icon(icon),
         )

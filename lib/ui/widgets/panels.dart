@@ -135,7 +135,7 @@ class MiniBars extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: value == 0
                           ? context.colors.sunken
-                          : color ?? context.accent,
+                          : color ?? context.colors.mark,
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
@@ -229,8 +229,8 @@ class HeroPanel extends StatelessWidget {
       value: progress,
       size: compact ? 92 : 108,
       stroke: 10,
-      color: context.colors.glow,
-      trackColor: Colors.white.withValues(alpha: 0.14),
+      color: context.colors.mark,
+      trackColor: context.colors.canvas.withValues(alpha: 0.7),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: FittedBox(
@@ -239,13 +239,10 @@ class HeroPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DefaultTextStyle(
-                style: context.text.titleMedium!.copyWith(color: Colors.white),
+                style: context.text.titleMedium!,
                 child: ringValue,
               ),
-              Text(
-                ringCaption,
-                style: context.text.labelSmall!.copyWith(color: Colors.white70),
-              ),
+              Text(ringCaption, style: context.text.labelSmall),
             ],
           ),
         ),
@@ -254,16 +251,13 @@ class HeroPanel extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: context.text.titleLarge!.copyWith(color: Colors.white),
-        ),
+        Text(title, style: context.text.headlineSmall),
         const SizedBox(height: 2),
         Text(
           message,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: context.text.bodySmall!.copyWith(color: Colors.white70),
+          style: context.text.bodySmall,
         ),
       ],
     );
@@ -281,18 +275,10 @@ class HeroPanel extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            context.colors.deep,
-            Color.lerp(
-              context.colors.deep,
-              Theme.of(context).brightness == Brightness.dark
-                  ? Colors.black
-                  : context.accent,
-              0.3,
-            )!,
-          ],
+          colors: [context.colors.panel, context.colors.panelStrong],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: context.colors.line),
       ),
       child: compact
           ? Column(
@@ -328,8 +314,8 @@ class _HeroFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: 0.08),
-    borderRadius: BorderRadius.circular(12),
+    color: context.colors.canvas.withValues(alpha: 0.72),
+    borderRadius: BorderRadius.circular(14),
     child: InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: stat.onTap,
@@ -338,20 +324,20 @@ class _HeroFigure extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(stat.icon, size: 16, color: context.colors.glow),
+            Icon(stat.icon, size: 18, color: context.accent),
             const SizedBox(height: 4),
             FittedBox(
               child: CountUp(
                 stat.value,
                 format: stat.format,
-                style: context.text.titleMedium!.copyWith(color: Colors.white),
+                style: context.text.titleMedium!,
               ),
             ),
             Text(
               stat.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.text.labelSmall!.copyWith(color: Colors.white70),
+              style: context.text.labelSmall,
             ),
           ],
         ),

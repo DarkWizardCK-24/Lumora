@@ -159,7 +159,7 @@ class _DeckReviewState extends State<DeckReview> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: isBack ? context.colors.deep : context.colors.surface,
+          color: isBack ? context.colors.panelStrong : context.colors.surface,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: context.colors.line),
         ),
@@ -167,9 +167,7 @@ class _DeckReviewState extends State<DeckReview> {
           children: [
             Text(
               label,
-              style: context.text.labelMedium!.copyWith(
-                color: isBack ? context.colors.glow : context.accent,
-              ),
+              style: context.text.labelMedium!.copyWith(color: context.accent),
             ),
             Expanded(
               child: Center(
@@ -178,7 +176,6 @@ class _DeckReviewState extends State<DeckReview> {
                     text,
                     textAlign: TextAlign.center,
                     style: context.text.titleLarge!.copyWith(
-                      color: isBack ? Colors.white : null,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

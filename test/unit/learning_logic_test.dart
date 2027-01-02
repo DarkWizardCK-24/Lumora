@@ -183,6 +183,23 @@ void main() {
     expect(dueSlot(s..remindersOn = false, at(33)), isNull);
   });
 
+  test('older settings get the new look once, later choices stay', () {
+    final old = AppSettings().toJson()
+      ..remove('design')
+      ..['accent'] = 'indigo';
+    final light = AppSettings.fromJson({...old, 'appearance': 'system'});
+    expect(light.accent, AccentTheme.amber);
+    expect(light.appearance, AppearanceMode.light);
+    final dark = AppSettings.fromJson({...old, 'appearance': 'dark'});
+    expect(dark.appearance, AppearanceMode.dark);
+    light
+      ..accent = AccentTheme.green
+      ..appearance = AppearanceMode.system;
+    final again = AppSettings.fromJson(light.toJson());
+    expect(again.accent, AccentTheme.green);
+    expect(again.appearance, AppearanceMode.system);
+  });
+
   test('records survive a reload', () async {
     await addDemoData(store);
     final again = LearningStore(records);

@@ -12,13 +12,18 @@ class WelcomePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glow = context.colors.glow;
+    final c = context.colors;
     return Container(
       margin: const EdgeInsets.all(14),
       padding: const EdgeInsets.all(36),
       decoration: BoxDecoration(
-        color: context.colors.deep,
-        borderRadius: BorderRadius.circular(26),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.panel, c.panelStrong],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: c.line),
       ),
       child: Center(
         child: SingleChildScrollView(
@@ -27,14 +32,11 @@ class WelcomePanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const LumoraLogo(size: 44, color: Colors.white),
+                const LumoraLogo(size: 44),
                 const SizedBox(height: 34),
                 Text(
                   'Learn a little every day.',
-                  style: context.text.headlineMedium!.copyWith(
-                    color: Colors.white,
-                    fontSize: 36,
-                  ),
+                  style: context.text.headlineMedium!.copyWith(fontSize: 38),
                 ),
                 const SizedBox(height: 26),
                 for (final (i, (title, text)) in _steps.indexed)
@@ -48,19 +50,16 @@ class WelcomePanel extends StatelessWidget {
                             children: [
                               CircleAvatar(
                                 radius: 13,
-                                backgroundColor: glow,
+                                backgroundColor: c.fill,
                                 child: Icon(
                                   Icons.check_rounded,
                                   size: 16,
-                                  color: context.colors.deep,
+                                  color: c.onFill,
                                 ),
                               ),
                               if (i < _steps.length - 1)
                                 Expanded(
-                                  child: Container(
-                                    width: 2,
-                                    color: glow.withValues(alpha: 0.4),
-                                  ),
+                                  child: Container(width: 2, color: c.fill),
                                 ),
                             ],
                           ),
@@ -71,18 +70,8 @@ class WelcomePanel extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    title,
-                                    style: context.text.titleMedium!.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    text,
-                                    style: context.text.bodyMedium!.copyWith(
-                                      color: Colors.white70,
-                                    ),
-                                  ),
+                                  Text(title, style: context.text.titleMedium),
+                                  Text(text, style: context.text.bodyMedium),
                                 ],
                               ),
                             ),

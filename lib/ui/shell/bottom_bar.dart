@@ -60,7 +60,7 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = selected ? context.accent : context.colors.inkSoft;
+    final c = context.colors;
     return Semantics(
       button: true,
       selected: selected,
@@ -76,16 +76,22 @@ class _Tab extends StatelessWidget {
               width: selected ? 50 : 30,
               height: 28,
               decoration: BoxDecoration(
-                color: context.accent.withValues(alpha: selected ? 0.14 : 0),
+                color: c.fill.withValues(alpha: selected ? 1 : 0),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(destination.icon, size: 20, color: tone),
+              child: Icon(
+                destination.icon,
+                size: 20,
+                color: selected ? c.onFill : c.inkSoft,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               destination.label,
               maxLines: 1,
-              style: context.text.labelSmall!.copyWith(color: tone),
+              style: context.text.labelSmall!.copyWith(
+                color: selected ? c.ink : c.inkSoft,
+              ),
             ),
           ],
         ),

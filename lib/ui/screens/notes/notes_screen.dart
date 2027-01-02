@@ -203,7 +203,7 @@ class _NoteCard extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
     onTap: onTap,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    borderColor: selected ? context.accent : null,
+    borderColor: selected ? context.colors.mark : null,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

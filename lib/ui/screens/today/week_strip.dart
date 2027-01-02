@@ -63,7 +63,7 @@ class _Day extends StatelessWidget {
           duration: Motion.normal(context),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            color: context.accent.withValues(alpha: isSelected ? 0.13 : 0),
+            color: context.colors.fill.withValues(alpha: isSelected ? 0.24 : 0),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
